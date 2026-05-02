@@ -1,0 +1,108 @@
+import { headers } from "next/headers";
+
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { format } from "date-fns";
+
+import { auth } from "@/lib/auth";
+import { getProfile } from "@/queries/profile";
+import { getTodayWeight, getWeightEntries } from "@/queries/weight";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { WeightChart } from "@/components/weight/weight-chart";
+import { WeightForm } from "@/components/weight/weight-form";
+
+export default async function WeightPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const today = format(new Date(), "yyyy-MM-dd");
+  const [entries, todayEntry, profile] = await Promise.all([
+    getWeightEntries(session!.user.id),
+    getTodayWeight(session!.user.id, today),
+    getProfile(session!.user.id),
+  ]);
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Weight</h1>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Log Today&apos;s Weight</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WeightForm
+            date={today}
+            currentWeight={todayEntry ? Number(todayEntry.weight) : undefined}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Trend</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <WeightChart
+            entries={entries}
+            goalWeight={profile?.goalWeight ? Number(profile.goalWeight) : null}
+          />
+        </CardContent>
+      </Card>
+
+      <Collapsible defaultOpen={false}>
+        <Card>
+          <CardHeader>
+            <CollapsibleTrigger className="flex w-full items-center justify-between">
+              <CardTitle className="text-base">History</CardTitle>
+              <CaretDown
+                size={16}
+                className="text-muted-foreground transition-transform data-[panel-open]:rotate-180"
+              />
+            </CollapsibleTrigger>
+          </CardHeader>
+          <CollapsibleContent>
+            <CardContent>
+              {entries.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  No entries yet.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="text-right">Weight</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {entries.map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell className="text-muted-foreground">
+                          {entry.date}
+                        </TableCell>
+                        <TableCell className="text-right font-medium">
+                          {entry.weight} lbs
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
+    </div>
+  );
+}

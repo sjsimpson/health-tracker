@@ -1,0 +1,20 @@
+procs:
+  docker:
+    cmd: [docker-compose, up]
+    autostart: false
+
+  migrate:
+    cmd: [pnpm, db:push]
+    autostart: false
+
+  studio:
+    cmd: [pnpm, db:studio]
+    autostart: false
+
+  dev:
+    cmd: [pnpm, dev]
+    autostart: false
+
+  format:
+    cmd: [pnpm, format]
+    autostart: false

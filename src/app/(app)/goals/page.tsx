@@ -1,0 +1,53 @@
+import { headers } from "next/headers";
+import Link from "next/link";
+
+import { auth } from "@/lib/auth";
+import { getUserGoals } from "@/queries/goals";
+import { StreakBadge } from "@/components/goals/streak-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default async function GoalsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const userGoals = await getUserGoals(session!.user.id);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Goals</h1>
+        <Button render={<Link href="/goals/new" />}>New Goal</Button>
+      </div>
+
+      {userGoals.length === 0 ? (
+        <Card>
+          <CardContent className="text-muted-foreground py-8 text-center">
+            No goals yet. Create one to get started.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {userGoals.map((goal) => (
+            <Link key={goal.id} href={`/goals/${goal.id}`}>
+              <Card className="hover:bg-muted/50 transition-colors">
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-base">{goal.type}</CardTitle>
+                  <StreakBadge streak={goal.streak?.currentStreak ?? 0} />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-lg font-semibold">
+                    {goal.daysPerWeek} day{goal.daysPerWeek !== 1 ? "s" : ""}
+                    /week
+                  </p>
+                  <Badge variant="outline" className="mt-2">
+                    {goal.visibility}
+                  </Badge>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
