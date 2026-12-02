@@ -5,6 +5,7 @@ import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/lib/auth";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { getTodayWeight, getWeightEntries } from "@/queries/weight";
+import { DayRollover } from "@/components/goals/day-rollover";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Collapsible,
@@ -35,6 +36,7 @@ export default async function WeightPage() {
 
   return (
     <div className="space-y-6">
+      <DayRollover timeZone={profile!.timezone} />
       <h1 className="text-2xl font-bold">Weight</h1>
 
       <Card>
