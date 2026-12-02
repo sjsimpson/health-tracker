@@ -1,12 +1,8 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
+import { endOfWeek, format, parseISO, startOfWeek } from "date-fns";
 import { and, eq, gte, lte } from "drizzle-orm";
-import {
-  endOfWeek,
-  format,
-  startOfWeek,
-} from "date-fns";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -17,6 +13,7 @@ import {
   userProfiles,
   weightEntries,
 } from "@/lib/db/schema";
+import { getUserToday } from "@/queries/profile";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -28,16 +25,16 @@ export default async function FriendProfilePage({
   const { userId: friendId } = await params;
   const session = await auth.api.getSession({ headers: await headers() });
 
-  const friend = await db.query.user.findFirst({
-    where: eq(user.id, friendId),
-  });
+  const [friend, today] = await Promise.all([
+    db.query.user.findFirst({ where: eq(user.id, friendId) }),
+    getUserToday(session!.user.id),
+  ]);
 
   if (!friend) {
     notFound();
   }
 
-  const now = new Date();
-  const today = format(now, "yyyy-MM-dd");
+  const now = parseISO(today);
   const start = format(startOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
   const end = format(endOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
 
@@ -73,12 +70,13 @@ export default async function FriendProfilePage({
     where: eq(userProfiles.userId, friendId),
   });
 
-  const latestWeight = friendProfile?.weightVisibility !== "private"
-    ? await db.query.weightEntries.findFirst({
-        where: eq(weightEntries.userId, friendId),
-        orderBy: (w, { desc }) => [desc(w.date)],
-      })
-    : null;
+  const latestWeight =
+    friendProfile?.weightVisibility !== "private"
+      ? await db.query.weightEntries.findFirst({
+          where: eq(weightEntries.userId, friendId),
+          orderBy: (w, { desc }) => [desc(w.date)],
+        })
+      : null;
 
   return (
     <div className="space-y-6">
@@ -145,9 +143,7 @@ export default async function FriendProfilePage({
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium">
-                        {goal.type}
-                      </p>
+                      <p className="text-sm font-medium">{goal.type}</p>
                       <p className="text-muted-foreground text-xs">
                         {weekCount} / {goal.daysPerWeek} days this week
                       </p>

@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
-import { format } from "date-fns";
 
 import { auth } from "@/lib/auth";
 import {
@@ -11,10 +10,12 @@ import {
   getGoalEntries,
   getWeekEntries,
 } from "@/queries/goals";
+import { getProfile, getUserToday } from "@/queries/profile";
 import {
   CheckInToggle,
   NumericCheckIn,
 } from "@/components/goals/check-in-form";
+import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalEditDialog } from "@/components/goals/goal-edit-dialog";
 import { GoalProgressChart } from "@/components/goals/goal-weekly-chart";
 import { StreakBadge } from "@/components/goals/streak-badge";
@@ -41,13 +42,15 @@ export default async function GoalDetailPage({
 }) {
   const { goalId } = await params;
   const session = await auth.api.getSession({ headers: await headers() });
-  const goal = await getGoalById(goalId, session!.user.id);
+  const [goal, today] = await Promise.all([
+    getGoalById(goalId, session!.user.id),
+    getUserToday(session!.user.id),
+  ]);
 
   if (!goal) {
     notFound();
   }
 
-  const today = format(new Date(), "yyyy-MM-dd");
   const isNumeric = goal.targetValue !== null;
 
   const [entries, weekEntries, chartData] = await Promise.all([
@@ -55,6 +58,7 @@ export default async function GoalDetailPage({
     getWeekEntries(session!.user.id, today),
     getGoalChartData(
       goalId,
+      today,
       goal.daysPerWeek,
       goal.targetValue ? Number(goal.targetValue) : null
     ),
@@ -69,8 +73,11 @@ export default async function GoalDetailPage({
   const weekCount = weekEntries.filter((e) => e.goalId === goalId).length;
   const weekRemaining = Math.max(0, goal.daysPerWeek - weekCount);
 
+  const profile = await getProfile(session!.user.id);
+
   return (
     <div className="space-y-6">
+      <DayRollover timeZone={profile!.timezone} />
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -93,6 +100,7 @@ export default async function GoalDetailPage({
             {isNumeric ? (
               <NumericCheckIn
                 goalId={goal.id}
+                date={today}
                 unit={goal.unit ?? ""}
                 targetValue={Number(goal.targetValue)}
                 currentValue={

@@ -12,6 +12,12 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
       <h1 className="text-2xl font-bold">Profile</h1>
+      {!profile && (
+        <p className="text-muted-foreground">
+          Save your profile first. Your timezone decides which day your
+          check-ins count for.
+        </p>
+      )}
 
       <Card>
         <CardHeader>

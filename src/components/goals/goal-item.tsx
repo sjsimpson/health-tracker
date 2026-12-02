@@ -27,7 +27,13 @@ type GoalWithStatus = {
   streak: { currentStreak: number; longestStreak: number } | null;
 };
 
-export function GoalItem({ goal }: { goal: GoalWithStatus }) {
+export function GoalItem({
+  goal,
+  today,
+}: {
+  goal: GoalWithStatus;
+  today: string;
+}) {
   const weekDone = goal.weekRemainingDays === 0;
   const isNumeric = goal.targetValue !== null;
 
@@ -60,6 +66,7 @@ export function GoalItem({ goal }: { goal: GoalWithStatus }) {
         {isNumeric ? (
           <NumericCheckIn
             goalId={goal.id}
+            date={today}
             unit={goal.unit ?? ""}
             targetValue={Number(goal.targetValue)}
             currentValue={
@@ -70,7 +77,11 @@ export function GoalItem({ goal }: { goal: GoalWithStatus }) {
             }
           />
         ) : (
-          <CheckInButton goalId={goal.id} isChecked={goal.isCheckedToday} />
+          <CheckInButton
+            goalId={goal.id}
+            date={today}
+            isChecked={goal.isCheckedToday}
+          />
         )}
       </ItemActions>
     </Item>

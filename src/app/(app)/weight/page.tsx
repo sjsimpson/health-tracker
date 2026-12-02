@@ -1,11 +1,11 @@
 import { headers } from "next/headers";
 
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
-import { format } from "date-fns";
 
 import { auth } from "@/lib/auth";
-import { getProfile } from "@/queries/profile";
+import { getProfile, getUserToday } from "@/queries/profile";
 import { getTodayWeight, getWeightEntries } from "@/queries/weight";
+import { DayRollover } from "@/components/goals/day-rollover";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Collapsible,
@@ -25,15 +25,18 @@ import { WeightForm } from "@/components/weight/weight-form";
 
 export default async function WeightPage() {
   const session = await auth.api.getSession({ headers: await headers() });
-  const today = format(new Date(), "yyyy-MM-dd");
-  const [entries, todayEntry, profile] = await Promise.all([
+  const [entries, today] = await Promise.all([
     getWeightEntries(session!.user.id),
+    getUserToday(session!.user.id),
+  ]);
+  const [todayEntry, profile] = await Promise.all([
     getTodayWeight(session!.user.id, today),
     getProfile(session!.user.id),
   ]);
 
   return (
     <div className="space-y-6">
+      <DayRollover timeZone={profile!.timezone} />
       <h1 className="text-2xl font-bold">Weight</h1>
 
       <Card>
@@ -74,9 +77,7 @@ export default async function WeightPage() {
           <CollapsibleContent>
             <CardContent>
               {entries.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  No entries yet.
-                </p>
+                <p className="text-muted-foreground text-sm">No entries yet.</p>
               ) : (
                 <Table>
                   <TableHeader>

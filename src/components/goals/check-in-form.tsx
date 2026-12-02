@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useAction, useOptimisticAction } from "next-safe-action/hooks";
 
-import { formatISO } from "date-fns";
-
 import { checkIn, undoCheckIn } from "@/actions/goals";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -39,9 +37,11 @@ export function CheckInToggle({
 
 export function CheckInButton({
   goalId,
+  date,
   isChecked,
 }: {
   goalId: string;
+  date: string;
   isChecked: boolean;
 }) {
   const { execute, optimisticState } = useOptimisticCheckIn(isChecked);
@@ -50,12 +50,7 @@ export function CheckInButton({
     <Button
       size="xs"
       variant={optimisticState.checked ? "outline" : "default"}
-      onClick={() =>
-        execute({
-          goalId,
-          date: formatISO(new Date(), { representation: "date" }),
-        })
-      }
+      onClick={() => execute({ goalId, date })}
     >
       {optimisticState.checked ? "Undo" : "Done"}
     </Button>
@@ -64,11 +59,13 @@ export function CheckInButton({
 
 export function NumericCheckIn({
   goalId,
+  date,
   unit,
   targetValue,
   currentValue,
 }: {
   goalId: string;
+  date: string;
   unit: string;
   targetValue: number;
   currentValue?: number;
@@ -82,7 +79,7 @@ export function NumericCheckIn({
     if (!value) return;
     log.execute({
       goalId,
-      date: formatISO(new Date(), { representation: "date" }),
+      date,
       value: Number(value),
     });
   }
@@ -96,12 +93,7 @@ export function NumericCheckIn({
         <Button
           size="xs"
           variant="outline"
-          onClick={() =>
-            undo.execute({
-              goalId,
-              date: formatISO(new Date(), { representation: "date" }),
-            })
-          }
+          onClick={() => undo.execute({ goalId, date })}
           disabled={undo.isPending}
         >
           {undo.isPending ? "..." : "Undo"}

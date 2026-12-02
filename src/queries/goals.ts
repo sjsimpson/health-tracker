@@ -1,20 +1,24 @@
+import { isCompleted as checkCompleted } from "@/types";
+import {
+  addDays,
+  differenceInCalendarDays,
+  endOfWeek,
+  format,
+  parseISO,
+  startOfWeek,
+  subDays,
+} from "date-fns";
 import { and, desc, eq, gte, lte, or } from "drizzle-orm";
 
-import { isCompleted as checkCompleted } from "@/types";
-
+import { todayInTimeZone } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { goalEntries, goals, goalStreaks } from "@/lib/db/schema";
 
 function getWeekBounds(dateStr: string) {
-  const date = new Date(dateStr + "T00:00:00");
-  const day = date.getDay();
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - ((day + 6) % 7));
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
+  const date = parseISO(dateStr);
   return {
-    start: monday.toISOString().split("T")[0],
-    end: sunday.toISOString().split("T")[0],
+    start: format(startOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
+    end: format(endOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
   };
 }
 
@@ -141,6 +145,7 @@ export type GoalChartData = {
 
 export async function getGoalChartData(
   goalId: string,
+  today: string,
   daysPerWeek: number,
   targetValue: number | null = null,
   weeks = 12
@@ -152,7 +157,7 @@ export async function getGoalChartData(
 
   const entryMap = new Map(entries.map((e) => [e.date, e]));
 
-  const today = new Date();
+  const todayDate = parseISO(today);
   const days: DayEntry[] = [];
   const weekMap = new Map<
     string,
@@ -162,19 +167,16 @@ export async function getGoalChartData(
   // Build daily data going back N weeks
   const totalDays = weeks * 7;
   for (let daysAgo = totalDays - 1; daysAgo >= 0; daysAgo--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - daysAgo);
-    const dateStr = d.toISOString().split("T")[0];
+    const dateStr = format(subDays(todayDate, daysAgo), "yyyy-MM-dd");
     const { start } = getWeekBounds(dateStr);
     const entry = entryMap.get(dateStr);
     const completed = entry !== undefined;
 
     if (!weekMap.has(start)) {
-      const startDate = new Date(start + "T00:00:00");
       weekMap.set(start, {
         count: 0,
         start,
-        label: `${startDate.getMonth() + 1}/${startDate.getDate()}`,
+        label: format(parseISO(start), "M/d"),
       });
     }
     if (completed) {
@@ -214,8 +216,7 @@ export async function getGoalChartData(
   // Build month summaries
   const monthMap = new Map<string, { completed: number; total: number }>();
   for (const week of weekSummaries) {
-    const d = new Date(week.weekStart + "T00:00:00");
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const key = format(parseISO(week.weekStart), "yyyy-MM");
     if (!monthMap.has(key)) monthMap.set(key, { completed: 0, total: 0 });
     const m = monthMap.get(key)!;
     m.total++;
@@ -258,16 +259,11 @@ export async function calculateCurrentStreak(
   );
 
   let currentStreak = 0;
-  let checkDate = new Date(today);
-
-  while (true) {
-    const dateStr = checkDate.toISOString().split("T")[0];
-    if (completedDates.has(dateStr)) {
-      currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    } else {
-      break;
-    }
+  const todayDate = parseISO(today);
+  while (
+    completedDates.has(format(subDays(todayDate, currentStreak), "yyyy-MM-dd"))
+  ) {
+    currentStreak++;
   }
 
   let longestStreak = 0;
@@ -277,10 +273,10 @@ export async function calculateCurrentStreak(
     if (i === 0) {
       streak = 1;
     } else {
-      const prev = new Date(sortedDates[i - 1]);
-      const curr = new Date(sortedDates[i]);
-      const diffDays =
-        (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24);
+      const diffDays = differenceInCalendarDays(
+        parseISO(sortedDates[i]),
+        parseISO(sortedDates[i - 1])
+      );
       streak = diffDays === 1 ? streak + 1 : 1;
     }
     longestStreak = Math.max(longestStreak, streak);
@@ -300,7 +296,8 @@ export type CalendarDayData = {
 export async function getCalendarData(
   userId: string,
   startDate: string,
-  endDate: string
+  endDate: string,
+  timeZone: string | null | undefined
 ): Promise<Map<string, CalendarDayData>> {
   // Get all goals (active or not) for this user
   const userGoals = await db.query.goals.findMany({
@@ -327,18 +324,21 @@ export async function getCalendarData(
 
   // Build calendar data for each day
   const result = new Map<string, CalendarDayData>();
-  const start = new Date(startDate + "T00:00:00");
-  const end = new Date(endDate + "T00:00:00");
+  const goalCreatedDates = new Map(
+    userGoals.map((g) => [g.id, todayInTimeZone(timeZone, g.createdAt)])
+  );
 
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().split("T")[0];
+  for (
+    let dateStr = startDate;
+    dateStr <= endDate;
+    dateStr = format(addDays(parseISO(dateStr), 1), "yyyy-MM-dd")
+  ) {
     const dayEntries = entryMap.get(dateStr) ?? new Map();
 
     // Goals that existed on this date
-    const applicableGoals = userGoals.filter((g) => {
-      const createdDate = g.createdAt.toISOString().split("T")[0];
-      return createdDate <= dateStr;
-    });
+    const applicableGoals = userGoals.filter(
+      (g) => goalCreatedDates.get(g.id)! <= dateStr
+    );
 
     if (applicableGoals.length === 0) continue;
 
