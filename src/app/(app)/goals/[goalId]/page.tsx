@@ -4,13 +4,13 @@ import { notFound } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 import { auth } from "@/lib/auth";
-import { getUserToday } from "@/queries/profile";
 import {
   getGoalById,
   getGoalChartData,
   getGoalEntries,
   getWeekEntries,
 } from "@/queries/goals";
+import { getUserToday } from "@/queries/profile";
 import {
   CheckInToggle,
   NumericCheckIn,
@@ -41,13 +41,15 @@ export default async function GoalDetailPage({
 }) {
   const { goalId } = await params;
   const session = await auth.api.getSession({ headers: await headers() });
-  const goal = await getGoalById(goalId, session!.user.id);
+  const [goal, today] = await Promise.all([
+    getGoalById(goalId, session!.user.id),
+    getUserToday(session!.user.id),
+  ]);
 
   if (!goal) {
     notFound();
   }
 
-  const today = await getUserToday(session!.user.id);
   const isNumeric = goal.targetValue !== null;
 
   const [entries, weekEntries, chartData] = await Promise.all([

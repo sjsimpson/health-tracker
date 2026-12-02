@@ -50,9 +50,7 @@ export function CheckInButton({
     <Button
       size="xs"
       variant={optimisticState.checked ? "outline" : "default"}
-      onClick={() =>
-        execute({ goalId, date })
-      }
+      onClick={() => execute({ goalId, date })}
     >
       {optimisticState.checked ? "Undo" : "Done"}
     </Button>
@@ -95,9 +93,7 @@ export function NumericCheckIn({
         <Button
           size="xs"
           variant="outline"
-          onClick={() =>
-            undo.execute({ goalId, date })
-          }
+          onClick={() => undo.execute({ goalId, date })}
           disabled={undo.isPending}
         >
           {undo.isPending ? "..." : "Undo"}

@@ -2,7 +2,13 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 
-import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
+import {
+  endOfMonth,
+  format,
+  parseISO,
+  startOfMonth,
+  subMonths,
+} from "date-fns";
 
 import { auth } from "@/lib/auth";
 import { getFriendsDayProgress } from "@/queries/friends";
@@ -16,7 +22,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ItemGroup } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 
-async function GoalsSection({ userId, today }: { userId: string; today: string }) {
+async function GoalsSection({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
   const goals = await getUserGoalsWithTodayStatus(userId, today);
   const checkedCount = goals.filter((g) => g.isCheckedToday).length;
 
@@ -47,17 +59,33 @@ async function GoalsSection({ userId, today }: { userId: string; today: string }
   );
 }
 
-async function CalendarSection({ userId, today }: { userId: string; today: string }) {
+async function CalendarSection({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
   const now = parseISO(today);
   const calStartStr = format(startOfMonth(subMonths(now, 2)), "yyyy-MM-dd");
   const calEndStr = format(endOfMonth(now), "yyyy-MM-dd");
 
-  const [calendarMap, profile] = await Promise.all([
-    getCalendarData(userId, calStartStr, calEndStr),
-    getProfile(userId),
-  ]);
+  const profile = await getProfile(userId);
+  const calendarMap = await getCalendarData(
+    userId,
+    calStartStr,
+    calEndStr,
+    profile?.timezone
+  );
 
-  const weekStartsOn = (profile?.weekStartsOn ?? 0) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  const weekStartsOn = (profile?.weekStartsOn ?? 0) as
+    | 0
+    | 1
+    | 2
+    | 3
+    | 4
+    | 5
+    | 6;
 
   const calendarData: Record<
     string,
@@ -73,10 +101,22 @@ async function CalendarSection({ userId, today }: { userId: string; today: strin
     calendarData[key] = value;
   }
 
-  return <GoalCalendar data={calendarData} today={today} weekStartsOn={weekStartsOn} />;
+  return (
+    <GoalCalendar
+      data={calendarData}
+      today={today}
+      weekStartsOn={weekStartsOn}
+    />
+  );
 }
 
-async function FriendsSection({ userId, today }: { userId: string; today: string }) {
+async function FriendsSection({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
   const friendsProgress = await getFriendsDayProgress(userId, today);
 
   if (friendsProgress.length === 0) return null;
@@ -109,13 +149,15 @@ export default async function DashboardPage() {
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex-1 space-y-4">
-          <Suspense fallback={
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-14 w-full" />
-              ))}
-            </div>
-          }>
+          <Suspense
+            fallback={
+              <div className="space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-14 w-full" />
+                ))}
+              </div>
+            }
+          >
             <GoalsSection userId={userId} today={todayStr} />
           </Suspense>
         </div>

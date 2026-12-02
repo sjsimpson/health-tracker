@@ -1,5 +1,6 @@
-import { and, desc, eq, gte, lte, or } from "drizzle-orm";
+import { isCompleted as checkCompleted } from "@/types";
 import {
+  addDays,
   differenceInCalendarDays,
   endOfWeek,
   format,
@@ -7,9 +8,9 @@ import {
   startOfWeek,
   subDays,
 } from "date-fns";
+import { and, desc, eq, gte, lte, or } from "drizzle-orm";
 
-import { isCompleted as checkCompleted } from "@/types";
-
+import { todayInTimeZone } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { goalEntries, goals, goalStreaks } from "@/lib/db/schema";
 
@@ -215,8 +216,7 @@ export async function getGoalChartData(
   // Build month summaries
   const monthMap = new Map<string, { completed: number; total: number }>();
   for (const week of weekSummaries) {
-    const d = new Date(week.weekStart + "T00:00:00");
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const key = format(parseISO(week.weekStart), "yyyy-MM");
     if (!monthMap.has(key)) monthMap.set(key, { completed: 0, total: 0 });
     const m = monthMap.get(key)!;
     m.total++;
@@ -296,7 +296,8 @@ export type CalendarDayData = {
 export async function getCalendarData(
   userId: string,
   startDate: string,
-  endDate: string
+  endDate: string,
+  timeZone: string | null | undefined
 ): Promise<Map<string, CalendarDayData>> {
   // Get all goals (active or not) for this user
   const userGoals = await db.query.goals.findMany({
@@ -323,18 +324,21 @@ export async function getCalendarData(
 
   // Build calendar data for each day
   const result = new Map<string, CalendarDayData>();
-  const start = new Date(startDate + "T00:00:00");
-  const end = new Date(endDate + "T00:00:00");
+  const goalCreatedDates = new Map(
+    userGoals.map((g) => [g.id, todayInTimeZone(timeZone, g.createdAt)])
+  );
 
-  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().split("T")[0];
+  for (
+    let dateStr = startDate;
+    dateStr <= endDate;
+    dateStr = format(addDays(parseISO(dateStr), 1), "yyyy-MM-dd")
+  ) {
     const dayEntries = entryMap.get(dateStr) ?? new Map();
 
     // Goals that existed on this date
-    const applicableGoals = userGoals.filter((g) => {
-      const createdDate = g.createdAt.toISOString().split("T")[0];
-      return createdDate <= dateStr;
-    });
+    const applicableGoals = userGoals.filter(
+      (g) => goalCreatedDates.get(g.id)! <= dateStr
+    );
 
     if (applicableGoals.length === 0) continue;
 
