@@ -3,8 +3,7 @@ import { headers } from "next/headers";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 import { auth } from "@/lib/auth";
-import { todayInTimeZone } from "@/lib/dates";
-import { getProfile } from "@/queries/profile";
+import { getProfile, getUserToday } from "@/queries/profile";
 import { getTodayWeight, getWeightEntries } from "@/queries/weight";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -25,12 +24,14 @@ import { WeightForm } from "@/components/weight/weight-form";
 
 export default async function WeightPage() {
   const session = await auth.api.getSession({ headers: await headers() });
-  const [entries, profile] = await Promise.all([
+  const [entries, today] = await Promise.all([
     getWeightEntries(session!.user.id),
+    getUserToday(session!.user.id),
+  ]);
+  const [todayEntry, profile] = await Promise.all([
+    getTodayWeight(session!.user.id, today),
     getProfile(session!.user.id),
   ]);
-  const today = todayInTimeZone(profile?.timezone);
-  const todayEntry = await getTodayWeight(session!.user.id, today);
 
   return (
     <div className="space-y-6">

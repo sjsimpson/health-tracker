@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { redirect } from "next/navigation";
 
 import { eq } from "drizzle-orm";
 
@@ -14,5 +15,6 @@ export const getProfile = cache(async (userId: string) => {
 
 export async function getUserToday(userId: string) {
   const profile = await getProfile(userId);
-  return todayInTimeZone(profile?.timezone);
+  if (!profile) redirect("/profile");
+  return todayInTimeZone(profile.timezone);
 }

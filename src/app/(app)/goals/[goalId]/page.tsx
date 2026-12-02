@@ -10,11 +10,12 @@ import {
   getGoalEntries,
   getWeekEntries,
 } from "@/queries/goals";
-import { getUserToday } from "@/queries/profile";
+import { getProfile, getUserToday } from "@/queries/profile";
 import {
   CheckInToggle,
   NumericCheckIn,
 } from "@/components/goals/check-in-form";
+import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalEditDialog } from "@/components/goals/goal-edit-dialog";
 import { GoalProgressChart } from "@/components/goals/goal-weekly-chart";
 import { StreakBadge } from "@/components/goals/streak-badge";
@@ -72,8 +73,11 @@ export default async function GoalDetailPage({
   const weekCount = weekEntries.filter((e) => e.goalId === goalId).length;
   const weekRemaining = Math.max(0, goal.daysPerWeek - weekCount);
 
+  const profile = await getProfile(session!.user.id);
+
   return (
     <div className="space-y-6">
+      <DayRollover today={today} timeZone={profile!.timezone} />
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">

@@ -15,6 +15,7 @@ import { getFriendsDayProgress } from "@/queries/friends";
 import { getCalendarData, getUserGoalsWithTodayStatus } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { FriendProgressCard } from "@/components/friends/friend-progress-card";
+import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalCalendar } from "@/components/goals/goal-calendar";
 import { GoalItem } from "@/components/goals/goal-item";
 import { Button } from "@/components/ui/button";
@@ -137,9 +138,11 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   const userId = session!.user.id;
   const todayStr = await getUserToday(userId);
+  const profile = await getProfile(userId);
 
   return (
     <div className="space-y-6">
+      <DayRollover today={todayStr} timeZone={profile!.timezone} />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <Button variant="outline" render={<Link href="/weight" />}>
