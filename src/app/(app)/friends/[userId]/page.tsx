@@ -5,10 +5,12 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import {
   endOfWeek,
   format,
+  parseISO,
   startOfWeek,
 } from "date-fns";
 
 import { auth } from "@/lib/auth";
+import { getUserToday } from "@/queries/profile";
 import { db } from "@/lib/db";
 import {
   goalEntries,
@@ -36,8 +38,8 @@ export default async function FriendProfilePage({
     notFound();
   }
 
-  const now = new Date();
-  const today = format(now, "yyyy-MM-dd");
+  const today = await getUserToday(session!.user.id);
+  const now = parseISO(today);
   const start = format(startOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
   const end = format(endOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
 

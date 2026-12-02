@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 
-import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
+import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
 
 import { auth } from "@/lib/auth";
 import { getFriendsDayProgress } from "@/queries/friends";
 import { getCalendarData, getUserGoalsWithTodayStatus } from "@/queries/goals";
-import { getProfile } from "@/queries/profile";
+import { getProfile, getUserToday } from "@/queries/profile";
 import { FriendProgressCard } from "@/components/friends/friend-progress-card";
 import { GoalCalendar } from "@/components/goals/goal-calendar";
 import { GoalItem } from "@/components/goals/goal-item";
@@ -40,7 +40,7 @@ async function GoalsSection({ userId, today }: { userId: string; today: string }
       </p>
       <ItemGroup className="flex-1">
         {goals.map((goal) => (
-          <GoalItem key={goal.id} goal={goal} />
+          <GoalItem key={goal.id} goal={goal} today={today} />
         ))}
       </ItemGroup>
     </>
@@ -48,7 +48,7 @@ async function GoalsSection({ userId, today }: { userId: string; today: string }
 }
 
 async function CalendarSection({ userId, today }: { userId: string; today: string }) {
-  const now = new Date();
+  const now = parseISO(today);
   const calStartStr = format(startOfMonth(subMonths(now, 2)), "yyyy-MM-dd");
   const calEndStr = format(endOfMonth(now), "yyyy-MM-dd");
 
@@ -73,7 +73,7 @@ async function CalendarSection({ userId, today }: { userId: string; today: strin
     calendarData[key] = value;
   }
 
-  return <GoalCalendar data={calendarData} weekStartsOn={weekStartsOn} />;
+  return <GoalCalendar data={calendarData} today={today} weekStartsOn={weekStartsOn} />;
 }
 
 async function FriendsSection({ userId, today }: { userId: string; today: string }) {
@@ -96,7 +96,7 @@ async function FriendsSection({ userId, today }: { userId: string; today: string
 export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   const userId = session!.user.id;
-  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const todayStr = await getUserToday(userId);
 
   return (
     <div className="space-y-6">

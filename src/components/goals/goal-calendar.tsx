@@ -10,7 +10,7 @@ import {
   format,
   getDay,
   isAfter,
-  isToday,
+  parseISO,
   startOfMonth,
   subMonths,
 } from "date-fns";
@@ -26,22 +26,29 @@ import {
 
 const ALL_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function getDayColor(day: CalendarDayData | undefined, date: Date) {
+function getDayColor(
+  day: CalendarDayData | undefined,
+  date: Date,
+  todayDate: Date
+) {
   if (!day) return "bg-muted/30";
   if (day.allCompleted) return "bg-green-500 text-white";
   if (day.completedGoals > 0) return "bg-amber-400/60";
-  if (isAfter(date, new Date())) return "bg-muted/30";
+  if (isAfter(date, todayDate)) return "bg-muted/30";
   return "bg-muted";
 }
 
 export function GoalCalendar({
   data,
+  today,
   weekStartsOn = 0,
 }: {
   data: Record<string, CalendarDayData>;
+  today: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 }) {
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const todayDate = parseISO(today);
+  const [currentDate, setCurrentDate] = useState(todayDate);
   const [selectedDay, setSelectedDay] = useState<CalendarDayData | null>(null);
 
   const monthStart = startOfMonth(currentDate);
@@ -91,15 +98,15 @@ export function GoalCalendar({
           {daysInMonth.map((date) => {
             const dateStr = format(date, "yyyy-MM-dd");
             const dayData = data[dateStr];
-            const color = getDayColor(dayData, date);
-            const today = isToday(date);
+            const color = getDayColor(dayData, date, todayDate);
+            const isTodayCell = dateStr === today;
 
             return (
               <button
                 key={dateStr}
                 onClick={() => dayData && setSelectedDay(dayData)}
                 className={`flex aspect-square items-center justify-center rounded-sm text-[11px] transition-colors ${color} ${
-                  today ? "ring-ring ring-1" : ""
+                  isTodayCell ? "ring-ring ring-1" : ""
                 } ${
                   dayData
                     ? "hover:ring-ring cursor-pointer hover:ring-1"

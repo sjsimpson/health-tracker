@@ -1,4 +1,12 @@
 import { and, desc, eq, gte, lte, or } from "drizzle-orm";
+import {
+  differenceInCalendarDays,
+  endOfWeek,
+  format,
+  parseISO,
+  startOfWeek,
+  subDays,
+} from "date-fns";
 
 import { isCompleted as checkCompleted } from "@/types";
 
@@ -6,15 +14,10 @@ import { db } from "@/lib/db";
 import { goalEntries, goals, goalStreaks } from "@/lib/db/schema";
 
 function getWeekBounds(dateStr: string) {
-  const date = new Date(dateStr + "T00:00:00");
-  const day = date.getDay();
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - ((day + 6) % 7));
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
+  const date = parseISO(dateStr);
   return {
-    start: monday.toISOString().split("T")[0],
-    end: sunday.toISOString().split("T")[0],
+    start: format(startOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
+    end: format(endOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
   };
 }
 
@@ -141,6 +144,7 @@ export type GoalChartData = {
 
 export async function getGoalChartData(
   goalId: string,
+  today: string,
   daysPerWeek: number,
   targetValue: number | null = null,
   weeks = 12
@@ -152,7 +156,7 @@ export async function getGoalChartData(
 
   const entryMap = new Map(entries.map((e) => [e.date, e]));
 
-  const today = new Date();
+  const todayDate = parseISO(today);
   const days: DayEntry[] = [];
   const weekMap = new Map<
     string,
@@ -162,19 +166,16 @@ export async function getGoalChartData(
   // Build daily data going back N weeks
   const totalDays = weeks * 7;
   for (let daysAgo = totalDays - 1; daysAgo >= 0; daysAgo--) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - daysAgo);
-    const dateStr = d.toISOString().split("T")[0];
+    const dateStr = format(subDays(todayDate, daysAgo), "yyyy-MM-dd");
     const { start } = getWeekBounds(dateStr);
     const entry = entryMap.get(dateStr);
     const completed = entry !== undefined;
 
     if (!weekMap.has(start)) {
-      const startDate = new Date(start + "T00:00:00");
       weekMap.set(start, {
         count: 0,
         start,
-        label: `${startDate.getMonth() + 1}/${startDate.getDate()}`,
+        label: format(parseISO(start), "M/d"),
       });
     }
     if (completed) {
@@ -258,16 +259,11 @@ export async function calculateCurrentStreak(
   );
 
   let currentStreak = 0;
-  let checkDate = new Date(today);
-
-  while (true) {
-    const dateStr = checkDate.toISOString().split("T")[0];
-    if (completedDates.has(dateStr)) {
-      currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    } else {
-      break;
-    }
+  const todayDate = parseISO(today);
+  while (
+    completedDates.has(format(subDays(todayDate, currentStreak), "yyyy-MM-dd"))
+  ) {
+    currentStreak++;
   }
 
   let longestStreak = 0;
@@ -277,10 +273,10 @@ export async function calculateCurrentStreak(
     if (i === 0) {
       streak = 1;
     } else {
-      const prev = new Date(sortedDates[i - 1]);
-      const curr = new Date(sortedDates[i]);
-      const diffDays =
-        (curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24);
+      const diffDays = differenceInCalendarDays(
+        parseISO(sortedDates[i]),
+        parseISO(sortedDates[i - 1])
+      );
       streak = diffDays === 1 ? streak + 1 : 1;
     }
     longestStreak = Math.max(longestStreak, streak);

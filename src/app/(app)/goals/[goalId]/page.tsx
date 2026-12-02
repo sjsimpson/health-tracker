@@ -2,9 +2,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
-import { format } from "date-fns";
 
 import { auth } from "@/lib/auth";
+import { getUserToday } from "@/queries/profile";
 import {
   getGoalById,
   getGoalChartData,
@@ -47,7 +47,7 @@ export default async function GoalDetailPage({
     notFound();
   }
 
-  const today = format(new Date(), "yyyy-MM-dd");
+  const today = await getUserToday(session!.user.id);
   const isNumeric = goal.targetValue !== null;
 
   const [entries, weekEntries, chartData] = await Promise.all([
@@ -55,6 +55,7 @@ export default async function GoalDetailPage({
     getWeekEntries(session!.user.id, today),
     getGoalChartData(
       goalId,
+      today,
       goal.daysPerWeek,
       goal.targetValue ? Number(goal.targetValue) : null
     ),
@@ -93,6 +94,7 @@ export default async function GoalDetailPage({
             {isNumeric ? (
               <NumericCheckIn
                 goalId={goal.id}
+                date={today}
                 unit={goal.unit ?? ""}
                 targetValue={Number(goal.targetValue)}
                 currentValue={
