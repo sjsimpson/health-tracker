@@ -77,7 +77,7 @@ export default async function GoalDetailPage({
 
   return (
     <div className="space-y-6">
-      <DayRollover today={today} timeZone={profile!.timezone} />
+      <DayRollover timeZone={profile!.timezone} />
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">

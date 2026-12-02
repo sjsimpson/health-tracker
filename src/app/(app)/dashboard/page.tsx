@@ -142,7 +142,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <DayRollover today={todayStr} timeZone={profile!.timezone} />
+      <DayRollover timeZone={profile!.timezone} />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <Button variant="outline" render={<Link href="/weight" />}>

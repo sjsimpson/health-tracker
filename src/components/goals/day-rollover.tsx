@@ -1,34 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import { todayInTimeZone } from "@/lib/dates";
 
-export function DayRollover({
-  today,
-  timeZone,
-}: {
-  today: string;
-  timeZone: string;
-}) {
+export function DayRollover({ timeZone }: { timeZone: string }) {
   const router = useRouter();
+  const lastSeenDay = useRef<string | null>(null);
 
   useEffect(() => {
-    function refreshIfStale() {
-      if (todayInTimeZone(timeZone) !== today) router.refresh();
+    lastSeenDay.current ??= todayInTimeZone(timeZone);
+
+    function refreshOnNewDay() {
+      const day = todayInTimeZone(timeZone);
+      if (day === lastSeenDay.current) return;
+      lastSeenDay.current = day;
+      router.refresh();
     }
-    const interval = setInterval(refreshIfStale, 60_000);
-    window.addEventListener("focus", refreshIfStale);
-    window.addEventListener("pageshow", refreshIfStale);
-    document.addEventListener("visibilitychange", refreshIfStale);
+
+    const interval = setInterval(refreshOnNewDay, 1_000);
+    window.addEventListener("focus", refreshOnNewDay);
+    window.addEventListener("pageshow", refreshOnNewDay);
+    document.addEventListener("visibilitychange", refreshOnNewDay);
     return () => {
       clearInterval(interval);
-      window.removeEventListener("focus", refreshIfStale);
-      window.removeEventListener("pageshow", refreshIfStale);
-      document.removeEventListener("visibilitychange", refreshIfStale);
+      window.removeEventListener("focus", refreshOnNewDay);
+      window.removeEventListener("pageshow", refreshOnNewDay);
+      document.removeEventListener("visibilitychange", refreshOnNewDay);
     };
-  }, [today, timeZone, router]);
+  }, [timeZone, router]);
 
   return null;
 }
