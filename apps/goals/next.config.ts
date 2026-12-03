@@ -3,7 +3,13 @@ import type { NextConfig } from "next";
 
 import { loadEnvConfig } from "@next/env";
 
-loadEnvConfig(path.resolve(import.meta.dirname, "../.."));
+// forceReload: Next already loaded (and cached) env for apps/goals before importing this file
+loadEnvConfig(
+  path.resolve(import.meta.dirname, "../.."),
+  process.env.NODE_ENV !== "production",
+  console,
+  true
+);
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@repo/auth", "@repo/db"],

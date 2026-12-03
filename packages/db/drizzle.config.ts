@@ -1,6 +1,9 @@
+import { existsSync } from "node:fs";
+
 import { defineConfig } from "drizzle-kit";
 
-process.loadEnvFile("../../.env.local");
+const envFile = "../../.env.local";
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   schema: "./src/schema/index.ts",
