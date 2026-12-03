@@ -1,6 +1,3 @@
-// prettier-ignore
-import "./env";
-
 import { auth } from "@repo/auth";
 import { db } from "@repo/db";
 import {
