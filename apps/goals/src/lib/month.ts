@@ -113,3 +113,12 @@ export function toMonthGoal(
       : todayInTimeZone(timeZone, goal.updatedAt),
   };
 }
+
+export function monthFromParam(
+  param: string | undefined,
+  today: string
+): string {
+  const current = today.slice(0, 7);
+  const valid = param !== undefined && /^\d{4}-(0[1-9]|1[0-2])$/.test(param);
+  return valid && param <= current ? param : current;
+}

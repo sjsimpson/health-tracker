@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { cellFor, dayShares, monthDays, monthGrid, perfectDays } from "./month";
+import {
+  cellFor,
+  dayShares,
+  monthDays,
+  monthFromParam,
+  monthGrid,
+  perfectDays,
+} from "./month";
 
 const gym = {
   id: "gym",
@@ -76,5 +83,27 @@ describe("monthGrid", () => {
     const grid = monthGrid([gym, water], entries, "2026-12", "2026-12-04");
     expect(perfectDays(grid, "2026-12-04")).toBe(1);
     expect(dayShares(grid).slice(0, 3)).toEqual([1, 0.5, 0]);
+  });
+});
+
+describe("monthFromParam", () => {
+  const today = "2026-12-04";
+
+  it("takes a past month as given", () => {
+    expect(monthFromParam("2026-10", today)).toBe("2026-10");
+  });
+
+  it("falls back to this month for anything else", () => {
+    for (const bad of [
+      undefined,
+      "",
+      "garbage",
+      "2026-13",
+      "2026-00",
+      "2026-1",
+      "2027-01",
+    ]) {
+      expect(monthFromParam(bad, today)).toBe("2026-12");
+    }
   });
 });

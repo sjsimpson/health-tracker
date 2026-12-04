@@ -8,7 +8,13 @@ import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 import { cn } from "@repo/ui/lib/utils";
 
-import { monthDays, monthGrid, perfectDays, toMonthGoal } from "@/lib/month";
+import {
+  monthDays,
+  monthFromParam,
+  monthGrid,
+  perfectDays,
+  toMonthGoal,
+} from "@/lib/month";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { BackLink } from "@/components/layout/back-link";
@@ -60,7 +66,7 @@ export default async function MonthPage({
   const profile = await getProfile(userId);
   const current = today.slice(0, 7);
   const { m } = await searchParams;
-  const month = m && /^\d{4}-\d{2}$/.test(m) && m <= current ? m : current;
+  const month = monthFromParam(m, today);
 
   const days = monthDays(month);
   const { goals, entries } = await getGoalsWithEntries(
