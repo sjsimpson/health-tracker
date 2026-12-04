@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@repo/auth";
 import { getProfile } from "@/queries/profile";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default async function ProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });

@@ -7,6 +7,7 @@ pnpm + Turborepo monorepo.
 | `apps/goals` | Goal tracker (Next.js) |
 | `packages/db` | Drizzle schema, client, drizzle-kit config |
 | `packages/auth` | better-auth server config |
+| `packages/ui` | shadcn components (Base UI), `cn`, theme CSS. Add components with `pnpm dlx shadcn add` from here |
 
 ## Develop
 

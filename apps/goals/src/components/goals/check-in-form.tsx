@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useAction, useOptimisticAction } from "next-safe-action/hooks";
 
+import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
+import { Input } from "@repo/ui/components/input";
+
 import { checkIn, undoCheckIn } from "@/actions/goals";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 
 function useOptimisticCheckIn(isChecked: boolean) {
   return useOptimisticAction(checkIn, {

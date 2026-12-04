@@ -4,8 +4,8 @@ import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 
 import type { FriendDayProgress } from "@/queries/friends";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export function FriendProgressCard({ friend }: { friend: FriendDayProgress }) {
   const completedCount = friend.goals.filter((g) => g.checkedToday).length;

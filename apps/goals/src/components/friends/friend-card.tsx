@@ -3,7 +3,6 @@
 import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
 
-import { removeFriend } from "@/actions/friends";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,9 +13,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+} from "@repo/ui/components/alert-dialog";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@repo/ui/components/avatar";
+import { Button } from "@repo/ui/components/button";
+
+import { removeFriend } from "@/actions/friends";
 
 type Friend = {
   friendshipId: string;

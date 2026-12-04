@@ -9,7 +9,7 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item";
+} from "@repo/ui/components/item";
 
 import { CheckInButton, NumericCheckIn } from "./check-in-form";
 import { StreakBadge } from "./streak-badge";

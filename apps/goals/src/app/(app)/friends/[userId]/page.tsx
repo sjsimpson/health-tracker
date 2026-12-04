@@ -14,8 +14,8 @@ import {
   weightEntries,
 } from "@repo/db/schema";
 import { getUserToday } from "@/queries/profile";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@repo/ui/components/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default async function FriendProfilePage({
   params,

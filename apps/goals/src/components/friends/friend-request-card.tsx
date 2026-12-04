@@ -2,8 +2,9 @@
 
 import { useAction } from "next-safe-action/hooks";
 
+import { Button } from "@repo/ui/components/button";
+
 import { respondFriendRequest } from "@/actions/friends";
-import { Button } from "@/components/ui/button";
 
 type PendingRequest = {
   id: string;

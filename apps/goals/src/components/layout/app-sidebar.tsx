@@ -13,7 +13,6 @@ import {
   UsersThree,
 } from "@phosphor-icons/react";
 
-import { signOut } from "@/lib/auth-client";
 import {
   Sidebar,
   SidebarContent,
@@ -25,7 +24,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
+} from "@repo/ui/components/sidebar";
+
+import { signOut } from "@/lib/auth-client";
 
 const navItems = [
   { title: "Dashboard", href: "/dashboard", icon: SquaresFour },

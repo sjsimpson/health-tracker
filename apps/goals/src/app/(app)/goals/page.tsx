@@ -4,9 +4,9 @@ import Link from "next/link";
 import { auth } from "@repo/auth";
 import { getUserGoals } from "@/queries/goals";
 import { StreakBadge } from "@/components/goals/streak-badge";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default async function GoalsPage() {
   const session = await auth.api.getSession({ headers: await headers() });

@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@repo/ui/components/badge";
 
 export function StreakBadge({ streak }: { streak: number }) {
   if (streak === 0) return null;

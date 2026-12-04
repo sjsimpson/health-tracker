@@ -4,14 +4,14 @@ import { useState } from "react";
 
 import { PencilSimple } from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@repo/ui/components/dialog";
 
 import { GoalEditForm } from "./goal-edit-form";
 
