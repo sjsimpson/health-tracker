@@ -2,12 +2,13 @@
 
 pnpm + Turborepo monorepo.
 
-| Path | What |
-|---|---|
-| `apps/goals` | Goal tracker (Next.js) |
-| `packages/db` | Drizzle schema, client, drizzle-kit config |
-| `packages/auth` | better-auth server config |
-| `packages/ui` | shadcn components (Base UI), `cn`, theme CSS. Add components with `pnpm dlx shadcn add` from here |
+| Path            | What                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `apps/goals`    | Fremo Goals, the goal tracker (Next.js, port 3000)                                                |
+| `apps/health`   | Fremo Health, food and calories (Next.js, port 3001)                                              |
+| `packages/db`   | Drizzle schema, client, drizzle-kit config                                                        |
+| `packages/auth` | better-auth server config                                                                         |
+| `packages/ui`   | shadcn components (Base UI), `cn`, theme CSS. Add components with `pnpm dlx shadcn add` from here |
 
 ## Develop
 
@@ -21,11 +22,13 @@ pnpm dev
 
 Environment lives in one `.env.local` at the repo root (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). Next loads it through `@next/env`, drizzle-kit through `process.loadEnvFile`, the seed script through `tsx --env-file`.
 
+Health signs in against its own origin (`HEALTH_URL`, default `http://localhost:3001` in dev). For one login across subdomains in prod, set `AUTH_COOKIE_DOMAIN` (e.g. `.fremo.app`) and `AUTH_TRUSTED_ORIGINS` (comma-separated app URLs) on both projects.
+
 Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`, `pnpm db:generate`, `pnpm format`.
 
 ## Deploy
 
-Vercel project root directory: `apps/goals`.
+Vercel: one project per app, root directory `apps/goals` or `apps/health`.
 
 ## QA stack
 

@@ -12,6 +12,15 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  trustedOrigins: process.env.AUTH_TRUSTED_ORIGINS?.split(","),
+  advanced: process.env.AUTH_COOKIE_DOMAIN
+    ? {
+        crossSubDomainCookies: {
+          enabled: true,
+          domain: process.env.AUTH_COOKIE_DOMAIN,
+        },
+      }
+    : undefined,
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,

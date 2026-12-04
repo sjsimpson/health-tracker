@@ -3,7 +3,13 @@
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env.local"],
-      "env": ["DATABASE_URL", "BETTER_AUTH_*", "GOOGLE_*"],
+      "env": [
+        "DATABASE_URL",
+        "BETTER_AUTH_*",
+        "GOOGLE_*",
+        "AUTH_*",
+        "HEALTH_URL"
+      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "dev": {
