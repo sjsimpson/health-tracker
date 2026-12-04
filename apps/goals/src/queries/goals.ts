@@ -377,3 +377,25 @@ export async function getCalendarData(
 
   return result;
 }
+
+export async function getGoalsWithEntries(
+  userId: string,
+  from: string,
+  to: string
+) {
+  const [allGoals, entries] = await Promise.all([
+    db.query.goals.findMany({
+      where: eq(goals.userId, userId),
+      with: { streak: true },
+      orderBy: [desc(goals.createdAt)],
+    }),
+    db.query.goalEntries.findMany({
+      where: and(
+        eq(goalEntries.userId, userId),
+        gte(goalEntries.date, from),
+        lte(goalEntries.date, to)
+      ),
+    }),
+  ]);
+  return { goals: allGoals, entries };
+}
