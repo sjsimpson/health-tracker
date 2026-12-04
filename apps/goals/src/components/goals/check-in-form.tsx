@@ -30,7 +30,7 @@ export function CheckInToggle({
   return (
     <Checkbox
       checked={optimisticState.checked}
-      onCheckedChange={() => execute({ goalId, date })}
+      onCheckedChange={(checked) => execute({ goalId, date, checked })}
       aria-label={optimisticState.checked ? "Uncheck goal" : "Check off goal"}
     />
   );

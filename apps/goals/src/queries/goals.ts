@@ -337,6 +337,11 @@ export async function getCalendarData(
   const goalCreatedDates = new Map(
     userGoals.map((g) => [g.id, todayInTimeZone(timeZone, g.createdAt)])
   );
+  const goalArchivedDates = new Map(
+    userGoals
+      .filter((g) => !g.isActive)
+      .map((g) => [g.id, todayInTimeZone(timeZone, g.updatedAt)])
+  );
 
   for (
     let dateStr = startDate;
@@ -347,7 +352,9 @@ export async function getCalendarData(
 
     // Goals that existed on this date
     const applicableGoals = userGoals.filter(
-      (g) => goalCreatedDates.get(g.id)! <= dateStr
+      (g) =>
+        goalCreatedDates.get(g.id)! <= dateStr &&
+        (goalArchivedDates.get(g.id) ?? dateStr) >= dateStr
     );
 
     if (applicableGoals.length === 0) continue;

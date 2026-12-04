@@ -134,6 +134,7 @@ export const checkInSchema = z.object({
   goalId: z.string(),
   date: z.string().date(),
   value: z.coerce.number().min(0).optional(),
+  checked: z.boolean().optional(),
 });
 
 export const undoCheckInSchema = z.object({

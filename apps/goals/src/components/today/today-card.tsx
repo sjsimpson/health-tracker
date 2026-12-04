@@ -59,27 +59,33 @@ export function TodayCard({
     (a, b) => Number(status[a.id]?.done) - Number(status[b.id]?.done)
   );
 
-  function announce(goal: TodayGoal, nowDone: boolean, undo: () => void) {
-    const doneAfter = done + (nowDone ? 1 : -1);
-    const message = !nowDone
-      ? `${goal.type} unchecked.`
-      : doneAfter === total
-        ? "Perfect day. Every box checked."
-        : `${goal.type} checked.`;
+  function announce(message: string, undo: () => void) {
     toast(message, { action: { label: "Undo", onClick: undo } });
+  }
+
+  function failed(goal: TodayGoal) {
+    toast(`Couldn't save ${goal.type}. Try again in a moment.`);
   }
 
   function setChecked(goal: TodayGoal, checked: boolean) {
     startTransition(async () => {
       setStatus({ id: goal.id, done: checked, value: null });
-      await checkIn({ goalId: goal.id, date: today });
+      const result = await checkIn({ goalId: goal.id, date: today, checked });
+      if (!result?.data) failed(goal);
     });
   }
 
   function toggle(goal: TodayGoal) {
     const next = !status[goal.id].done;
     setChecked(goal, next);
-    announce(goal, next, () => setChecked(goal, !next));
+    announce(
+      !next
+        ? `${goal.type} unchecked.`
+        : done + 1 === total
+          ? "Perfect day. Every box checked."
+          : `${goal.type} checked.`,
+      () => setChecked(goal, !next)
+    );
   }
 
   function logValue(goal: TodayGoal, value: number) {
@@ -88,15 +94,24 @@ export function TodayCard({
     setAdding(null);
     startTransition(async () => {
       setStatus({ id: goal.id, done: nowDone, value });
-      await checkIn({ goalId: goal.id, date: today, value });
+      const result = await checkIn({ goalId: goal.id, date: today, value });
+      if (!result?.data) failed(goal);
     });
-    announce(goal, nowDone, () => clearValue(goal));
+    announce(
+      !nowDone
+        ? `${goal.type} logged.`
+        : done + 1 === total
+          ? "Perfect day. Every box checked."
+          : `${goal.type} done.`,
+      () => clearValue(goal)
+    );
   }
 
   function clearValue(goal: TodayGoal) {
     startTransition(async () => {
       setStatus({ id: goal.id, done: false, value: null });
-      await undoCheckIn({ goalId: goal.id, date: today });
+      const result = await undoCheckIn({ goalId: goal.id, date: today });
+      if (!result?.data) failed(goal);
     });
   }
 
