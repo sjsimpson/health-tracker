@@ -11,7 +11,7 @@ import {
 import { goalColor } from "@/lib/goal-colors";
 import type { FriendDayProgress } from "@/queries/friends";
 
-export function initials(name: string) {
+function initials(name: string) {
   return name
     .split(" ")
     .map((n) => n[0])

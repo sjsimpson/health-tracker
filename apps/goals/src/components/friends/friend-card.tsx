@@ -31,8 +31,6 @@ import {
 
 import { removeFriend } from "@/actions/friends";
 
-import { initials } from "./friend-progress-card";
-
 type Friend = {
   friendshipId: string;
   friend: { id: string; name: string; image: string | null };
@@ -42,6 +40,12 @@ export function FriendCard({ data }: { data: Friend }) {
   const { friend } = data;
   const remove = useAction(removeFriend);
   const [confirming, setConfirming] = useState(false);
+  const initials = friend.name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <div className="border-border flex items-center gap-2 border-b py-1.5 last:border-b-0">
@@ -51,9 +55,7 @@ export function FriendCard({ data }: { data: Friend }) {
       >
         <Avatar className="size-8">
           <AvatarImage src={friend.image ?? undefined} alt="" />
-          <AvatarFallback className="text-xs">
-            {initials(friend.name)}
-          </AvatarFallback>
+          <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
         <span className="text-sm font-semibold">{friend.name}</span>
       </Link>

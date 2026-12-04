@@ -51,7 +51,13 @@ export default async function FriendsPage() {
       {pendingRequests.length > 0 && (
         <Section label="Requests">
           {pendingRequests.map((req) => (
-            <FriendRequestCard key={req.id} request={req} />
+            <FriendRequestCard
+              key={req.id}
+              request={{
+                id: req.id,
+                requester: { id: req.requester.id, name: req.requester.name },
+              }}
+            />
           ))}
         </Section>
       )}
