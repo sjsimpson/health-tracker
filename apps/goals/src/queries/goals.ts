@@ -180,7 +180,7 @@ export async function getGoalChartData(
     const dateStr = format(subDays(todayDate, daysAgo), "yyyy-MM-dd");
     const { start } = getWeekBounds(dateStr);
     const entry = entryMap.get(dateStr);
-    const completed = entry !== undefined;
+    const completed = entry?.completed === true;
 
     if (!weekMap.has(start)) {
       weekMap.set(start, {
@@ -398,4 +398,11 @@ export async function getGoalsWithEntries(
     }),
   ]);
   return { goals: allGoals, entries };
+}
+
+export async function getAllGoalEntries(goalId: string) {
+  return db.query.goalEntries.findMany({
+    where: eq(goalEntries.goalId, goalId),
+    orderBy: [desc(goalEntries.date)],
+  });
 }

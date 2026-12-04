@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 
 import { eq } from "drizzle-orm";
 
-import { todayInTimeZone } from "@/lib/dates";
 import { db } from "@repo/db";
 import { userProfiles } from "@repo/db/schema";
+
+import { todayInTimeZone } from "@/lib/dates";
 
 export const getProfile = cache(async (userId: string) => {
   return db.query.userProfiles.findFirst({

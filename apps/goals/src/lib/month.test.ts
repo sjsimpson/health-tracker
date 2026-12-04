@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calendarWeeks,
   cellFor,
   dayShares,
   monthDays,
@@ -145,5 +146,22 @@ describe("dayShares", () => {
 
   it("is zero when no goal counts that day", () => {
     expect(dayShares(cells(["none", "future"]))).toEqual([0]);
+  });
+});
+
+describe("calendarWeeks", () => {
+  it("fills the first and last week from the months around it", () => {
+    const weeks = calendarWeeks("2026-12");
+    expect(weeks[0][0]).toBe("2026-11-30");
+    expect(weeks.at(-1)!.at(-1)).toBe("2027-01-03");
+    expect(weeks.every((w) => w.length === 7)).toBe(true);
+  });
+
+  it("needs no filler when the month starts on a Monday", () => {
+    expect(calendarWeeks("2027-02")[0][0]).toBe("2027-02-01");
+  });
+
+  it("covers a month that spans six weeks", () => {
+    expect(calendarWeeks("2026-08")).toHaveLength(6);
   });
 });

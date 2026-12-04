@@ -1,4 +1,12 @@
-import { addDays, endOfMonth, format, parseISO, startOfMonth } from "date-fns";
+import {
+  addDays,
+  endOfMonth,
+  endOfWeek,
+  format,
+  parseISO,
+  startOfMonth,
+  startOfWeek,
+} from "date-fns";
 
 import type { BlockState } from "@repo/ui/components/block";
 
@@ -122,4 +130,18 @@ export function monthFromParam(
   const valid =
     param !== undefined && /^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(param);
   return valid && param <= current ? param : current;
+}
+
+export function calendarWeeks(month: string): string[][] {
+  const first = startOfMonth(parseISO(`${month}-01`));
+  const last = endOfMonth(first);
+  const start = startOfWeek(first, { weekStartsOn: 1 });
+  const end = endOfWeek(last, { weekStartsOn: 1 });
+  const weeks: string[][] = [];
+  for (let d = start; d <= end; d = addDays(d, 7)) {
+    weeks.push(
+      Array.from({ length: 7 }, (_, i) => format(addDays(d, i), "yyyy-MM-dd"))
+    );
+  }
+  return weeks;
 }
