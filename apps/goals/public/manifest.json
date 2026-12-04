@@ -1,6 +1,6 @@
 {
-  "name": "Health Tracker",
-  "short_name": "Health",
+  "name": "Fremo Goals",
+  "short_name": "Goals",
   "description": "Track your health goals and stay accountable with friends",
   "start_url": "/dashboard",
   "display": "standalone",

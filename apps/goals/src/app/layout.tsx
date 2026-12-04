@@ -23,14 +23,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Health Tracker",
+  title: "Fremo Goals",
   description: "Track your health goals and stay accountable with friends",
   manifest: "/manifest.json",
   // themeColor: "#d4a017",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Health Tracker",
+    title: "Fremo Goals",
   },
 };
 
