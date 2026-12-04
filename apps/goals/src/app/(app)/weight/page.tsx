@@ -3,15 +3,18 @@ import { headers } from "next/headers";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 import { auth } from "@repo/auth";
-import { getProfile, getUserToday } from "@/queries/profile";
-import { getTodayWeight, getWeightEntries } from "@/queries/weight";
-import { DayRollover } from "@/components/goals/day-rollover";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@repo/ui/components/collapsible";
+import { PageHeader } from "@repo/ui/components/page-header";
 import {
   Table,
   TableBody,
@@ -20,6 +23,11 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
+
+import { getProfile, getUserToday } from "@/queries/profile";
+import { getTodayWeight, getWeightEntries } from "@/queries/weight";
+import { DayRollover } from "@/components/goals/day-rollover";
+import { BackLink } from "@/components/layout/back-link";
 import { WeightChart } from "@/components/weight/weight-chart";
 import { WeightForm } from "@/components/weight/weight-form";
 
@@ -37,7 +45,10 @@ export default async function WeightPage() {
   return (
     <div className="space-y-6">
       <DayRollover timeZone={profile!.timezone} />
-      <h1 className="text-2xl font-bold">Weight</h1>
+      <PageHeader
+        back={<BackLink href="/profile" label="You" />}
+        title="Weight"
+      />
 
       <Card>
         <CardHeader>

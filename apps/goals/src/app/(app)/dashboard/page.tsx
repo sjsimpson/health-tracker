@@ -11,6 +11,18 @@ import {
 } from "date-fns";
 
 import { auth } from "@repo/auth";
+import { Button } from "@repo/ui/components/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import { ItemGroup } from "@repo/ui/components/item";
+import { PageHeader } from "@repo/ui/components/page-header";
+import { Skeleton } from "@repo/ui/components/skeleton";
+
+import { formatDateLine } from "@/lib/dates";
 import { getFriendsDayProgress } from "@/queries/friends";
 import { getCalendarData, getUserGoalsWithTodayStatus } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
@@ -18,10 +30,6 @@ import { FriendProgressCard } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalCalendar } from "@/components/goals/goal-calendar";
 import { GoalItem } from "@/components/goals/goal-item";
-import { Button } from "@repo/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
-import { ItemGroup } from "@repo/ui/components/item";
-import { Skeleton } from "@repo/ui/components/skeleton";
 
 async function GoalsSection({
   userId,
@@ -143,12 +151,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <DayRollover timeZone={profile!.timezone} />
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <Button variant="outline" render={<Link href="/weight" />}>
-          Log weight
-        </Button>
-      </div>
+      <PageHeader eyebrow={formatDateLine(todayStr)} title="Today" />
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex-1 space-y-4">

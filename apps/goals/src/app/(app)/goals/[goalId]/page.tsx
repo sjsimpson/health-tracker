@@ -4,6 +4,28 @@ import { notFound } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
 import { auth } from "@repo/auth";
+import { Badge } from "@repo/ui/components/badge";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@repo/ui/components/collapsible";
+import { PageHeader } from "@repo/ui/components/page-header";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@repo/ui/components/table";
+
 import {
   getGoalById,
   getGoalChartData,
@@ -19,21 +41,7 @@ import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalEditDialog } from "@/components/goals/goal-edit-dialog";
 import { GoalProgressChart } from "@/components/goals/goal-weekly-chart";
 import { StreakBadge } from "@/components/goals/streak-badge";
-import { Badge } from "@repo/ui/components/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@repo/ui/components/collapsible";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@repo/ui/components/table";
+import { BackLink } from "@/components/layout/back-link";
 
 export default async function GoalDetailPage({
   params,
@@ -78,17 +86,14 @@ export default async function GoalDetailPage({
   return (
     <div className="space-y-6">
       <DayRollover timeZone={profile!.timezone} />
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold">{goal.type}</h1>
-            <StreakBadge streak={goal.streak?.currentStreak ?? 0} />
-          </div>
-          <Badge variant="outline" className="mt-1">
-            {goal.visibility}
-          </Badge>
-        </div>
-        <GoalEditDialog goal={goal} />
+      <PageHeader
+        back={<BackLink href="/goals" label="Goals" />}
+        title={goal.type}
+        actions={<GoalEditDialog goal={goal} />}
+      />
+      <div className="flex items-center gap-2">
+        <StreakBadge streak={goal.streak?.currentStreak ?? 0} />
+        <Badge variant="outline">{goal.visibility}</Badge>
       </div>
 
       <Card>

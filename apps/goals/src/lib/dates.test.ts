@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { todayInTimeZone } from "./dates";
+import { formatDateLine, todayInTimeZone } from "./dates";
 
 describe("todayInTimeZone", () => {
   const lateEveningInDenver = new Date("2026-12-02T05:30:00Z");
@@ -34,5 +34,16 @@ describe("todayInTimeZone", () => {
     expect(todayInTimeZone("UTC", new Date("2026-01-05T00:00:00Z"))).toBe(
       "2026-01-05"
     );
+  });
+});
+
+describe("formatDateLine", () => {
+  it("reads like a planner header", () => {
+    expect(formatDateLine("2026-12-01")).toBe("TUE 01 DEC · WK 49");
+  });
+
+  it("uses the ISO week across the year boundary", () => {
+    expect(formatDateLine("2027-01-01")).toBe("FRI 01 JAN · WK 53");
+    expect(formatDateLine("2027-01-04")).toBe("MON 04 JAN · WK 1");
   });
 });

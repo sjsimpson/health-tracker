@@ -2,11 +2,18 @@ import { headers } from "next/headers";
 import Link from "next/link";
 
 import { auth } from "@repo/auth";
-import { getUserGoals } from "@/queries/goals";
-import { StreakBadge } from "@/components/goals/streak-badge";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import { PageHeader } from "@repo/ui/components/page-header";
+
+import { getUserGoals } from "@/queries/goals";
+import { StreakBadge } from "@/components/goals/streak-badge";
 
 export default async function GoalsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -14,10 +21,14 @@ export default async function GoalsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Goals</h1>
-        <Button render={<Link href="/goals/new" />}>New Goal</Button>
-      </div>
+      <PageHeader
+        title="Goals"
+        actions={
+          <Button variant="header" render={<Link href="/goals/new" />}>
+            New goal
+          </Button>
+        }
+      />
 
       {userGoals.length === 0 ? (
         <Card>

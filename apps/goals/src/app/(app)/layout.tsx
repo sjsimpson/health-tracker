@@ -2,8 +2,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@repo/auth";
-import { AppSidebar } from "@/components/layout/app-sidebar";
-import { SidebarProvider, SidebarTrigger } from "@repo/ui/components/sidebar";
+
+import { AppNav } from "@/components/layout/app-nav";
 
 export default async function AppLayout({
   children,
@@ -17,14 +17,11 @@ export default async function AppLayout({
   }
 
   return (
-    <SidebarProvider>
-      <AppSidebar />
-      <main className="flex-1">
-        <div className="flex items-center gap-2 border-b px-4 py-2">
-          <SidebarTrigger />
-        </div>
-        <div className="p-4 md:p-6">{children}</div>
+    <div className="bg-dots flex min-h-full flex-1 flex-col">
+      <AppNav />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-5 pb-28 md:px-6 md:pt-8 md:pb-12">
+        {children}
       </main>
-    </SidebarProvider>
+    </div>
   );
 }
