@@ -296,7 +296,7 @@ export function TodayCard({
                       : toggle(goal)
                   }
                   className={cn(
-                    "border-foreground bg-card grid size-6 place-items-center rounded-md border-[1.5px] transition-colors",
+                    "touch-target border-foreground bg-card relative grid size-6 place-items-center rounded-md border-[1.5px] transition-colors",
                     s.done && "border-(--c) bg-(--c)",
                     partial &&
                       "border-(--c) bg-[color-mix(in_oklab,var(--c)_30%,var(--card))]"
@@ -356,7 +356,7 @@ export function TodayCard({
                     onClick={() =>
                       setAdding(adding === goal.id ? null : goal.id)
                     }
-                    className="border-rule bg-card rounded-md border-[1.5px] px-2 py-1 text-[11px] font-semibold"
+                    className="touch-target border-rule bg-card relative rounded-md border-[1.5px] px-2 py-1 text-[11px] font-semibold"
                   >
                     + Add
                   </button>
@@ -393,7 +393,7 @@ export function TodayCard({
                   </span>
                   <button
                     type="submit"
-                    className="bg-primary text-primary-foreground ml-auto rounded-md px-2.5 py-1 text-xs font-semibold"
+                    className="touch-target bg-primary text-primary-foreground relative ml-auto rounded-md px-2.5 py-1 text-xs font-semibold"
                   >
                     Log
                   </button>

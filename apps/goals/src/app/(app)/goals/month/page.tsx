@@ -37,7 +37,7 @@ function MonthLink({
   children: React.ReactNode;
 }) {
   const className = cn(
-    "border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88]",
+    "relative touch-target border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88]",
     disabled && "pointer-events-none opacity-30"
   );
   return disabled ? (

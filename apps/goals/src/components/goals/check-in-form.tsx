@@ -88,6 +88,7 @@ export function NumericCheckIn({
         min={0}
         step="any"
         placeholder={unit}
+        aria-label={`Today's value${unit ? ` in ${unit}` : ""}`}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         className="w-24"
