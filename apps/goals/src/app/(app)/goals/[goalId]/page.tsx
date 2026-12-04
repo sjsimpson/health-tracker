@@ -131,7 +131,7 @@ export default async function GoalDetailPage({
             : ""
         }`}
         title={<span style={{ color }}>{goal.type}</span>}
-        actions={<GoalEditDialog goal={goal} />}
+        actions={goal.isActive ? <GoalEditDialog goal={goal} /> : undefined}
       />
 
       <div className="grid grid-cols-3 gap-2">
