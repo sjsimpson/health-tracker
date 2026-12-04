@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
+
+import { DotsThree } from "@phosphor-icons/react";
 
 import {
   AlertDialog,
@@ -12,7 +15,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@repo/ui/components/alert-dialog";
 import {
   Avatar,
@@ -20,63 +22,82 @@ import {
   AvatarImage,
 } from "@repo/ui/components/avatar";
 import { Button } from "@repo/ui/components/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@repo/ui/components/dropdown-menu";
 
 import { removeFriend } from "@/actions/friends";
 
+import { initials } from "./friend-progress-card";
+
 type Friend = {
   friendshipId: string;
-  friend: { id: string; name: string; email: string; image: string | null };
+  friend: { id: string; name: string; image: string | null };
 };
 
 export function FriendCard({ data }: { data: Friend }) {
   const { friend } = data;
   const remove = useAction(removeFriend);
-  const initials = friend.name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+  const [confirming, setConfirming] = useState(false);
 
   return (
-    <div className="hover:bg-muted/50 flex items-center gap-3 rounded-md border px-3 py-2 transition-colors">
+    <div className="border-border flex items-center gap-2 border-b py-1.5 last:border-b-0">
       <Link
         href={`/friends/${friend.id}`}
-        className="flex flex-1 items-center gap-3"
+        className="flex min-h-11 flex-1 items-center gap-2.5"
       >
-        <Avatar className="h-8 w-8">
-          <AvatarImage src={friend.image ?? undefined} />
-          <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+        <Avatar className="size-8">
+          <AvatarImage src={friend.image ?? undefined} alt="" />
+          <AvatarFallback className="text-xs">
+            {initials(friend.name)}
+          </AvatarFallback>
         </Avatar>
-        <div>
-          <p className="text-sm font-medium">{friend.name}</p>
-          <p className="text-muted-foreground text-xs">{friend.email}</p>
-        </div>
+        <span className="text-sm font-semibold">{friend.name}</span>
       </Link>
-      <AlertDialog>
-        <AlertDialogTrigger
+      <DropdownMenu>
+        <DropdownMenuTrigger
           render={
-            <Button size="xs" variant="destructive" disabled={remove.isPending}>
-              Remove friend
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`More for ${friend.name}`}
+              className="size-11"
+            >
+              <DotsThree weight="bold" />
             </Button>
           }
         />
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setConfirming(true)}
+          >
+            Remove friend
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove friend</AlertDialogTitle>
+            <AlertDialogTitle>Remove {friend.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to remove {friend.name} as a friend?
+              You&apos;ll stop seeing each other&apos;s goals. You can add them
+              again later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              disabled={remove.isPending}
               onClick={() =>
                 remove.execute({ friendshipId: data.friendshipId })
               }
             >
-              Remove friend
+              Remove
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -2,15 +2,13 @@
 
 import { useAction } from "next-safe-action/hooks";
 
-import { useForm } from "@tanstack/react-form";
-
 import {
   visibilityOptions,
   weekStartOptions,
   weightUnitOptions,
 } from "@/types";
+import { useForm } from "@tanstack/react-form";
 
-import { updateProfile } from "@/actions/profile";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
@@ -21,6 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/components/select";
+
+import { updateProfile } from "@/actions/profile";
 
 type ProfileData = {
   displayName: string;
@@ -46,8 +46,7 @@ export function ProfileForm({
       displayName: profile?.displayName ?? userName,
       bio: profile?.bio ?? "",
       timezone:
-        profile?.timezone ??
-        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
       weightUnit: profile?.weightUnit ?? "lbs",
       weekStartsOn: String(profile?.weekStartsOn ?? 0),
       goalWeight: profile?.goalWeight ?? "",
@@ -184,7 +183,10 @@ export function ProfileForm({
       <form.Field name="weightVisibility">
         {(field) => (
           <div className="space-y-2">
-            <Label>Weight Visibility</Label>
+            <Label>Weight for friends</Label>
+            <p className="text-muted-foreground text-xs">
+              Friends only ever see a trend arrow, never the number.
+            </p>
             <Select
               items={visibilityOptions}
               value={field.state.value}

@@ -1,7 +1,15 @@
-import { and, eq, like, ne, or } from "drizzle-orm";
+import { and, eq, inArray, like, ne, or } from "drizzle-orm";
 
 import { db } from "@repo/db";
-import { friendships, goalEntries, goals, user } from "@repo/db/schema";
+import {
+  friendships,
+  goalEntries,
+  goals,
+  user,
+  userProfiles,
+} from "@repo/db/schema";
+
+import { todayInTimeZone } from "@/lib/dates";
 
 export async function getFriends(userId: string) {
   const rows = await db.query.friendships.findMany({
@@ -52,7 +60,7 @@ export async function getSentRequests(userId: string) {
 
 export async function searchUsers(query: string, currentUserId: string) {
   return db
-    .select()
+    .select({ id: user.id, name: user.name, image: user.image })
     .from(user)
     .where(
       and(
@@ -79,66 +87,89 @@ export async function getFriendIds(userId: string): Promise<string[]> {
   );
 }
 
+export async function areFriends(userId: string, otherId: string) {
+  const row = await db.query.friendships.findFirst({
+    where: and(
+      eq(friendships.status, "accepted"),
+      or(
+        and(
+          eq(friendships.requesterId, userId),
+          eq(friendships.addresseeId, otherId)
+        ),
+        and(
+          eq(friendships.requesterId, otherId),
+          eq(friendships.addresseeId, userId)
+        )
+      )
+    ),
+  });
+  return row !== undefined;
+}
+
 export type FriendDayProgress = {
   friendId: string;
   friendName: string;
   friendImage: string | null;
   goals: {
+    id: string;
     type: string;
-    daysPerWeek: number;
     checkedToday: boolean;
+    streak: number;
   }[];
 };
 
 export async function getFriendsDayProgress(
-  userId: string,
-  date: string
+  userId: string
 ): Promise<FriendDayProgress[]> {
   const friends = await getFriends(userId);
   if (friends.length === 0) return [];
 
   const friendIds = friends.map((f) => f.friend.id);
+  const [friendGoals, profiles] = await Promise.all([
+    db.query.goals.findMany({
+      where: and(
+        inArray(goals.userId, friendIds),
+        eq(goals.isActive, true),
+        eq(goals.visibility, "public")
+      ),
+      with: { streak: true },
+    }),
+    db.query.userProfiles.findMany({
+      where: inArray(userProfiles.userId, friendIds),
+    }),
+  ]);
 
-  // Get all active visible goals for friends
-  const friendGoals = await db.query.goals.findMany({
-    where: and(eq(goals.isActive, true), eq(goals.visibility, "public")),
-  });
-
-  // Filter to only friends' goals
-  const relevantGoals = friendGoals.filter((g) => friendIds.includes(g.userId));
-
-  // Get today's entries for those friends
+  const friendToday = new Map(
+    friendIds.map((id) => [
+      id,
+      todayInTimeZone(profiles.find((p) => p.userId === id)?.timezone),
+    ])
+  );
   const todayEntries = await db.query.goalEntries.findMany({
-    where: and(eq(goalEntries.date, date)),
+    where: and(
+      inArray(goalEntries.userId, friendIds),
+      inArray(goalEntries.date, [...new Set(friendToday.values())])
+    ),
   });
-  const todaySet = new Set(
+  const doneToday = new Set(
     todayEntries
-      .filter((e) => friendIds.includes(e.userId))
-      .map((e) => `${e.goalId}`)
+      .filter((e) => e.completed && e.date === friendToday.get(e.userId))
+      .map((e) => e.goalId)
   );
 
-  // Group by friend
-  const friendMap = new Map<string, FriendDayProgress>();
-  for (const f of friends) {
-    friendMap.set(f.friend.id, {
+  return friends
+    .map((f) => ({
       friendId: f.friend.id,
       friendName: f.friend.name,
       friendImage: f.friend.image,
-      goals: [],
-    });
-  }
-
-  for (const goal of relevantGoals) {
-    const entry = friendMap.get(goal.userId);
-    if (entry) {
-      entry.goals.push({
-        type: goal.type,
-        daysPerWeek: goal.daysPerWeek,
-        checkedToday: todaySet.has(goal.id),
-      });
-    }
-  }
-
-  // Only return friends that have visible goals
-  return [...friendMap.values()].filter((f) => f.goals.length > 0);
+      goals: friendGoals
+        .filter((g) => g.userId === f.friend.id)
+        .map((g) => ({
+          id: g.id,
+          type: g.type,
+          checkedToday: doneToday.has(g.id),
+          streak: g.streak?.currentStreak ?? 0,
+        })),
+    }))
+    .filter((f) => f.goals.length > 0);
 }
