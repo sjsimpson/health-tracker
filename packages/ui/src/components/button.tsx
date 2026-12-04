@@ -4,8 +4,8 @@ import { SpinnerGap } from "@phosphor-icons/react";
 import type { VariantProps } from "class-variance-authority";
 
 import {
-  Button as ShadCnButton,
   buttonVariants,
+  Button as ShadCnButton,
 } from "@repo/ui/shad-cn/button";
 
 type ButtonProps = React.ComponentProps<typeof ShadCnButton> &
@@ -13,9 +13,19 @@ type ButtonProps = React.ComponentProps<typeof ShadCnButton> &
     loading?: boolean;
   };
 
-function Button({ loading = false, children, disabled, ...props }: ButtonProps) {
+function Button({
+  loading = false,
+  children,
+  disabled,
+  nativeButton,
+  ...props
+}: ButtonProps) {
   return (
-    <ShadCnButton disabled={disabled || loading} {...props}>
+    <ShadCnButton
+      disabled={disabled || loading}
+      nativeButton={nativeButton ?? !props.render}
+      {...props}
+    >
       {loading && (
         <SpinnerGap className="animate-spin" data-icon="inline-start" />
       )}
