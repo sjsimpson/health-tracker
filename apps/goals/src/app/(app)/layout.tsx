@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@repo/auth";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarTrigger } from "@repo/ui/components/sidebar";
 
 export default async function AppLayout({
   children,

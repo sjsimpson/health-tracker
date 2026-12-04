@@ -5,10 +5,11 @@ import { useAction } from "next-safe-action/hooks";
 
 import { useForm } from "@tanstack/react-form";
 
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+
 import { logWeight } from "@/actions/weight";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export function WeightForm({
   date,

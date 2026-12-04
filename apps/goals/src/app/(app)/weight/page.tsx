@@ -6,12 +6,12 @@ import { auth } from "@repo/auth";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { getTodayWeight, getWeightEntries } from "@/queries/weight";
 import { DayRollover } from "@/components/goals/day-rollover";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@repo/ui/components/collapsible";
 import {
   Table,
   TableBody,
@@ -19,7 +19,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@repo/ui/components/table";
 import { WeightChart } from "@/components/weight/weight-chart";
 import { WeightForm } from "@/components/weight/weight-form";
 

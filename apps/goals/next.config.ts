@@ -12,7 +12,7 @@ loadEnvConfig(
 );
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@repo/auth", "@repo/db"],
+  transpilePackages: ["@repo/auth", "@repo/db", "@repo/ui"],
 };
 
 export default nextConfig;

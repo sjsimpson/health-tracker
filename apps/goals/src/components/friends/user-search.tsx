@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+
 import { searchUsers, sendFriendRequest } from "@/actions/friends";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");

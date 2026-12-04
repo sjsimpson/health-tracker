@@ -9,7 +9,7 @@ import {
 import { FriendCard } from "@/components/friends/friend-card";
 import { FriendRequestCard } from "@/components/friends/friend-request-card";
 import { UserSearch } from "@/components/friends/user-search";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default async function FriendsPage() {
   const session = await auth.api.getSession({ headers: await headers() });

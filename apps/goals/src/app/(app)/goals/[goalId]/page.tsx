@@ -19,13 +19,13 @@ import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalEditDialog } from "@/components/goals/goal-edit-dialog";
 import { GoalProgressChart } from "@/components/goals/goal-weekly-chart";
 import { StreakBadge } from "@/components/goals/streak-badge";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@repo/ui/components/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+} from "@repo/ui/components/collapsible";
 import {
   Table,
   TableBody,
@@ -33,7 +33,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@repo/ui/components/table";
 
 export default async function GoalDetailPage({
   params,

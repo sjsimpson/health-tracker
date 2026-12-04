@@ -14,14 +14,15 @@ import {
   subMonths,
 } from "date-fns";
 
-import type { CalendarDayData } from "@/queries/goals";
-import { Button } from "@/components/ui/button";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@repo/ui/components/dialog";
+
+import type { CalendarDayData } from "@/queries/goals";
 
 const ALL_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

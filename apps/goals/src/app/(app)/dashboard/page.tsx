@@ -18,10 +18,10 @@ import { FriendProgressCard } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalCalendar } from "@/components/goals/goal-calendar";
 import { GoalItem } from "@/components/goals/goal-item";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ItemGroup } from "@/components/ui/item";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@repo/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
+import { ItemGroup } from "@repo/ui/components/item";
+import { Skeleton } from "@repo/ui/components/skeleton";
 
 async function GoalsSection({
   userId,
