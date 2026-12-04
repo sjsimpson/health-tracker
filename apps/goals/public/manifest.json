@@ -4,8 +4,8 @@
   "description": "Track your health goals and stay accountable with friends",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#d4a017",
+  "background_color": "#fbfbf8",
+  "theme_color": "#fbfbf8",
   "orientation": "portrait-primary",
   "icons": [
     {

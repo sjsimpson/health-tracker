@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
 import { TooltipProvider } from "@repo/ui/components/tooltip";
@@ -27,12 +27,16 @@ export const metadata: Metadata = {
   title: "Fremo Goals",
   description: "Track your health goals and stay accountable with friends",
   manifest: "/manifest.json",
-  // themeColor: "#d4a017",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "Fremo Goals",
   },
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#fbfbf8",
 };
 
 export default function RootLayout({
