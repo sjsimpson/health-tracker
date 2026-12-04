@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 
+import { Toaster } from "sonner";
+
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 
 import "./globals.css";
@@ -57,6 +59,19 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <TooltipProvider>{children}</TooltipProvider>
+        <Toaster
+          position="bottom-center"
+          offset={32}
+          mobileOffset={{ bottom: 96, left: 14, right: 14 }}
+          toastOptions={{
+            unstyled: true,
+            classNames: {
+              toast:
+                "bg-foreground text-background flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold shadow-[3px_3px_0_var(--sun)] md:w-[356px]",
+              actionButton: "ml-auto font-bold underline",
+            },
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `

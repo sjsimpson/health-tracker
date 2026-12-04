@@ -36,28 +36,6 @@ export function CheckInToggle({
   );
 }
 
-export function CheckInButton({
-  goalId,
-  date,
-  isChecked,
-}: {
-  goalId: string;
-  date: string;
-  isChecked: boolean;
-}) {
-  const { execute, optimisticState } = useOptimisticCheckIn(isChecked);
-
-  return (
-    <Button
-      size="xs"
-      variant={optimisticState.checked ? "outline" : "default"}
-      onClick={() => execute({ goalId, date })}
-    >
-      {optimisticState.checked ? "Undo" : "Done"}
-    </Button>
-  );
-}
-
 export function NumericCheckIn({
   goalId,
   date,

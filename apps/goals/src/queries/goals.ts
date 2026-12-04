@@ -10,9 +10,10 @@ import {
 } from "date-fns";
 import { and, desc, eq, gte, lte, or } from "drizzle-orm";
 
-import { todayInTimeZone } from "@/lib/dates";
 import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
+
+import { todayInTimeZone } from "@/lib/dates";
 
 export function getWeekBounds(dateStr: string) {
   const date = parseISO(dateStr);
@@ -83,8 +84,16 @@ export async function getUserGoalsWithTodayStatus(
 
   const weekEntries = await getWeekEntries(userId, date);
   const weekCountMap = new Map<string, number>();
+  const weekEntryMap = new Map<
+    string,
+    { date: string; completed: boolean }[]
+  >();
   for (const entry of weekEntries) {
     weekCountMap.set(entry.goalId, (weekCountMap.get(entry.goalId) ?? 0) + 1);
+    weekEntryMap.set(entry.goalId, [
+      ...(weekEntryMap.get(entry.goalId) ?? []),
+      { date: entry.date, completed: entry.completed },
+    ]);
   }
 
   return userGoals.map((goal) => {
@@ -104,6 +113,7 @@ export async function getUserGoalsWithTodayStatus(
       ...goal,
       todayEntry: todayEntry ?? null,
       isCheckedToday,
+      weekEntries: weekEntryMap.get(goal.id) ?? [],
       weekCompletedDays: weekCountMap.get(goal.id) ?? 0,
       weekRemainingDays: Math.max(
         0,
