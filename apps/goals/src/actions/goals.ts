@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  isCompleted as checkCompleted,
   checkInSchema,
   createGoalSchema,
   deleteGoalSchema,
-  isCompleted as checkCompleted,
   undoCheckInSchema,
   updateGoalSchema,
 } from "@/types";
@@ -14,6 +14,7 @@ import { and, eq } from "drizzle-orm";
 
 import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
+
 import { authedAction } from "@/lib/safe-action";
 import { calculateCurrentStreak } from "@/queries/goals";
 
@@ -215,7 +216,11 @@ export const checkIn = authedAction
     revalidatePath("/goals");
     revalidatePath("/dashboard");
 
-    return { checked: isNumeric ? true : wantChecked };
+    return {
+      checked: isNumeric ? true : wantChecked,
+      completed: goalCompleted,
+      currentStreak,
+    };
   });
 
 export const undoCheckIn = authedAction

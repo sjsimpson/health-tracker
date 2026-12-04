@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useOptimistic,
   useRef,
@@ -18,7 +19,10 @@ import { Input } from "@repo/ui/components/input";
 import { cn } from "@repo/ui/lib/utils";
 
 import { goalColor } from "@/lib/goal-colors";
+import { streakMilestone } from "@/lib/milestones";
 import { checkIn, undoCheckIn } from "@/actions/goals";
+
+import { MilestoneStamp, type Stamp } from "./milestone-stamp";
 
 export type TodayGoal = {
   id: string;
@@ -66,6 +70,18 @@ export function TodayCard({
     })
   );
   const [adding, setAdding] = useState<string | null>(null);
+  const [stamp, setStamp] = useState<Stamp | null>(null);
+  const clearStamp = useCallback(() => setStamp(null), []);
+
+  function celebrate(
+    goal: TodayGoal,
+    result: Awaited<ReturnType<typeof checkIn>>
+  ) {
+    const data = result?.data;
+    if (!data?.completed) return;
+    const days = streakMilestone(data.currentStreak);
+    if (days) setStamp({ days, goal: goal.type, color: goalColor(goal.type) });
+  }
 
   const done = goals.filter((g) => status[g.id]?.done).length;
   const total = goals.length;
@@ -97,7 +113,8 @@ export function TodayCard({
       const result = await settle(
         checkIn({ goalId: goal.id, date: today, checked })
       );
-      if (!result?.data) failed(goal, toastId);
+      if (result?.data) celebrate(goal, result);
+      else failed(goal, toastId);
     });
   }
 
@@ -132,7 +149,8 @@ export function TodayCard({
       const result = await settle(
         checkIn({ goalId: goal.id, date: today, value })
       );
-      if (!result?.data) failed(goal, toastId);
+      if (result?.data) celebrate(goal, result);
+      else failed(goal, toastId);
     });
   }
 
@@ -190,6 +208,7 @@ export function TodayCard({
 
   return (
     <Card className="gap-0 px-3 py-2.5">
+      <MilestoneStamp stamp={stamp} onDone={clearStamp} />
       <div className="border-rule flex items-center gap-3 border-b-[1.5px] pb-2.5">
         <b className="title-wide text-[38px] tracking-[-0.03em]">
           {done}
