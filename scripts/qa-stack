@@ -5,12 +5,14 @@
 #   qa-stack urls [name]      app URLs, one `<app>: <url>` per line
 #   qa-stack env [name]       the stack's env overrides, shell-sourceable
 #   qa-stack sql [name] [-e "<SQL>"]   the stack's database (stdin without -e)
+#   qa-stack test [name] -- <cmd>   cmd on a fresh test database, dropped after
+#   qa-stack slots            who holds this machine's stack slots
 #   qa-stack down [name]      stop everything and delete the stack's data
 # name defaults to the worktree directory. Per-repo settings: qa-stack.conf.
 # Contract: ~/.dotfiles/claude/plugin/reference/qa-stack.md
 set -euo pipefail
 
-cmd=${1:?usage: qa-stack up|urls|env|sql|down [name]}
+cmd=${1:?usage: qa-stack up|urls|env|sql|test|slots|down [name]}
 shift
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(git -C "$here" rev-parse --show-toplevel)
@@ -35,7 +37,7 @@ dc() { docker compose -p "$project" -f "$here/qa-stack.compose.yml" $(for s in $
 has() { [[ " $QA_SERVICES " == *" $1 "* ]]; }
 hostport() { dc port "$1" "$2" 2>/dev/null | head -1 | sed 's/.*://'; }
 free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }
-app_port() { sed -n "s/^$1=//p" "$state/ports" 2>/dev/null; }
+app_port() { sed -n "s/^$1=//p" "$state/ports" 2>/dev/null || true; }
 listener() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1 || true; }
 kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill "$1" 2>/dev/null || true; }
 ours() { # is $1 the recorded app process $2, or one of its descendants?
@@ -52,7 +54,7 @@ need_up() { [[ -f "$state/env" ]] || { echo "no stack $name: run qa-stack up fir
 # file holds the stack's state dir, and a slot whose state dir is gone is
 # stale and gets reclaimed. Same format as zamp's qa-stack.
 slots="${XDG_CACHE_HOME:-$HOME/.cache}/qa-stack/slots"
-slot_held() { grep -lx "$state" "$slots"/*/owner 2>/dev/null | head -1; }
+slot_held() { grep -lx "$state" "$slots"/*/owner 2>/dev/null | head -1 || true; }
 take_slot() {
   local i max=${QA_MAX_STACKS:-3} waited=0 o
   mkdir -p "$slots"
@@ -86,23 +88,23 @@ load_dotenv() { # KEY=value lines into the environment; no multiline values
 with_env() (
   local f
   for f in $QA_ENV_FILES; do f=$(env_file "$f"); [[ -z "$f" ]] || load_dotenv "$f"; done
-  set -a; . "$state/env"; set +a
+  set -a; . "${QA_ENV_OVERRIDES:-$state/env}"; set +a
   "$@"
 )
 
-write_env() {
-  local a
+write_env() { # [db] [file]: the overrides, pointed at database db
+  local a db=${1:-qa} out=${2:-$state/env}
   export QA_NAME=$name
   for a in $QA_APPS; do
     export "QA_PORT_$(tr a-z- A-Z_ <<<"$a")=$(app_port "$a")"
     export "QA_URL_$(tr a-z- A-Z_ <<<"$a")=http://localhost:$(app_port "$a")"
   done
-  has postgres && export QA_DATABASE_URL="postgresql://qa:qa@127.0.0.1:$(hostport postgres 5432)/qa"
-  has mysql && export QA_DATABASE_URL="mysql://root:qa@127.0.0.1:$(hostport mysql 3306)/qa"
-  has redis && export QA_REDIS_URL="redis://127.0.0.1:$(hostport redis 6379)"
+  if has postgres; then export QA_DATABASE_URL="postgresql://qa:qa@127.0.0.1:$(hostport postgres 5432)/$db"; fi
+  if has mysql; then export QA_DATABASE_URL="mysql://root:qa@127.0.0.1:$(hostport mysql 3306)/$db"; fi
+  if has redis; then export QA_REDIS_URL="redis://127.0.0.1:$(hostport redis 6379)"; fi
   qa_env | while IFS= read -r line; do
     [[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]] && printf '%s=%q\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
-  done >"$state/env"
+  done >"$out"
 }
 
 # refuses to start while any data-store URL the apps will see points off this
@@ -189,6 +191,28 @@ sql)
   elif has mysql; then
     if [[ -n "$q" ]]; then dc exec -T mysql mysql -uroot -pqa qa -e "$q" "$@"; else dc exec -T mysql mysql -uroot -pqa qa "$@"; fi
   else echo "no database in QA_SERVICES" >&2; exit 1; fi
+  ;;
+test) # the test command creates its own schema; the stack's data stays untouched
+  need_up
+  [[ "${1:-}" == -- ]] && shift
+  (($#)) || { echo 'usage: qa-stack test [name] -- <cmd>' >&2; exit 2; }
+  if has postgres; then
+    dc exec -T postgres dropdb -U qa --if-exists qa_test
+    dc exec -T postgres createdb -U qa qa_test
+    drop_test() { dc exec -T postgres dropdb -U qa --if-exists qa_test; }
+  elif has mysql; then
+    dc exec -T mysql mysql -uroot -pqa -e 'drop database if exists qa_test; create database qa_test' 2>/dev/null
+    drop_test() { dc exec -T mysql mysql -uroot -pqa -e 'drop database if exists qa_test' 2>/dev/null; }
+  else drop_test() { :; }; fi
+  write_env qa_test "$state/test.env"
+  rc=0
+  (cd "$root"; QA_ENV_OVERRIDES=$state/test.env with_env "$@") || rc=$?
+  drop_test
+  exit "$rc"
+  ;;
+slots)
+  for o in "$slots"/*/owner; do [[ -f "$o" ]] && echo "$(basename "$(dirname "$o")") $(sed "s|$HOME|~|" "$o")"; done
+  true
   ;;
 down)
   ports=""
