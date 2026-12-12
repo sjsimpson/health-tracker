@@ -22,12 +22,14 @@ repo=$(slug "$(basename "$main")")
 project="qa-$repo-$name"
 state="${XDG_CACHE_HOME:-$HOME/.cache}/qa-stack/$repo/$name"
 
+want=${QA_APPS:-}  # QA_APPS=a,b from the caller limits which apps start
 QA_SERVICES="postgres" QA_APPS="web" QA_ENV_FILES=".env.local" QA_HEALTH_PATH="/"
 QA_INSTALL="pnpm install --frozen-lockfile --prefer-offline"
 qa_env() { :; }
 qa_setup() { :; }
 # shellcheck source=/dev/null
 . "$here/qa-stack.conf"
+[[ -z "$want" ]] || QA_APPS=${want//,/ }
 
 dc() { docker compose -p "$project" -f "$here/qa-stack.compose.yml" $(for s in $QA_SERVICES; do printf -- '--profile %s ' "$s"; done) "$@"; }
 has() { [[ " $QA_SERVICES " == *" $1 "* ]]; }
@@ -44,6 +46,28 @@ ours() { # is $1 the recorded app process $2, or one of its descendants?
 app_pid() { cat "$state/$1.pid" 2>/dev/null || true; }
 urls() { for a in $QA_APPS; do echo "$a: http://localhost:$(app_port "$a")"; done; }
 need_up() { [[ -f "$state/env" ]] || { echo "no stack $name: run qa-stack up first" >&2; exit 1; }; }
+
+# Slots cap how many stacks run at once on this machine, across repos and
+# kits (QA_MAX_STACKS, default 3): taking one is an atomic mkdir; its owner
+# file holds the stack's state dir, and a slot whose state dir is gone is
+# stale and gets reclaimed. Same format as zamp's qa-stack.
+slots="${XDG_CACHE_HOME:-$HOME/.cache}/qa-stack/slots"
+slot_held() { grep -lx "$state" "$slots"/*/owner 2>/dev/null | head -1; }
+take_slot() {
+  local i max=${QA_MAX_STACKS:-3} waited=0 o
+  mkdir -p "$slots"
+  [[ -n "$(slot_held)" ]] && return 0
+  while :; do
+    for o in "$slots"/*/owner; do [[ -f "$o" && ! -d "$(cat "$o")" ]] && rm -rf "$(dirname "$o")"; done
+    for ((i = 1; i <= max; i++)); do
+      if mkdir "$slots/$i" 2>/dev/null; then echo "$state" >"$slots/$i/owner"; return 0; fi
+    done
+    ((waited)) || echo "waiting for a free stack slot ($max in use: $(sed "s|$HOME|~|" "$slots"/*/owner | tr '\n' ' '))"
+    waited=1
+    ((SECONDS - t0 < ${QA_SLOT_WAIT:-1800})) || { echo "no stack slot after $((SECONDS - t0))s" >&2; rmdir "$state" 2>/dev/null; exit 1; }
+    sleep 10
+  done
+}
 
 # gitignored env files: the worktree's copy (.worktreeinclude), else main's
 env_file() { if [[ -f "$root/$1" ]]; then echo "$root/$1"; elif [[ -f "$main/$1" ]]; then echo "$main/$1"; fi; }
@@ -116,6 +140,7 @@ case "$cmd" in
 up)
   t0=$SECONDS
   mkdir -p "$state"
+  take_slot
   echo "services: $QA_SERVICES (compose project $project)"
   dc up -d --quiet-pull 2>&1 | grep -vE 'Pull|Wait|Running|Start|Creat|Network|Volume|Healthy' || true
   # app ports after Docker's, so they can't collide; a saved port now held by
@@ -172,6 +197,7 @@ down)
     [[ -n "$(app_pid "$a")" ]] && kill_tree "$(app_pid "$a")"
   done
   dc down -v --remove-orphans 2>&1 | grep -vE 'Stopp|Remov' || true
+  h=$(slot_held); [[ -z "$h" ]] || rm -rf "$(dirname "$h")"
   rm -rf "$state"
   sleep 1
   left=$(docker ps -aq --filter "label=com.docker.compose.project=$project"
