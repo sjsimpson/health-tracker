@@ -13,7 +13,7 @@ import { createGoal } from "@/actions/goals";
 const starters = [
   { label: "Water · daily", goal: { type: "Water", daysPerWeek: 7 } },
   {
-    label: "Steps · ≥ 8,000 on weekdays",
+    label: "Steps · ≥ 8,000, 5× a week",
     goal: {
       type: "Steps",
       daysPerWeek: 5,
@@ -44,10 +44,9 @@ export function StarterGoals() {
   return (
     <Card className="gap-3 px-4 py-4">
       <div className="space-y-1">
-        <p className="title-wide text-xl">A blank page</p>
+        <p className="title-wide text-xl">Start with a goal</p>
         <p className="text-muted-foreground text-sm">
-          Nothing logged yet. Pick a goal to start with; you can change the
-          details later.
+          Pick one to check off today; you can change the details later.
         </p>
       </div>
       <div className="flex flex-col gap-2">

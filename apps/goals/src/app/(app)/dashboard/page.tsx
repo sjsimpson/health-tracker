@@ -19,7 +19,7 @@ import {
 import { getProfile, getUserToday } from "@/queries/profile";
 import { FriendProgressRow } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
-import { StarterGoals } from "@/components/today/starter-goals";
+import { StarterGoals } from "@/components/goals/starter-goals";
 import { TodayCard } from "@/components/today/today-card";
 import { WeekCard } from "@/components/today/week-card";
 

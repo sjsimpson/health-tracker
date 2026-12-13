@@ -26,7 +26,7 @@ import {
 } from "@/lib/month";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
-import { StarterGoals } from "@/components/today/starter-goals";
+import { StarterGoals } from "@/components/goals/starter-goals";
 
 const RECENT_DAYS = 14;
 
