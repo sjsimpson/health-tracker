@@ -8,19 +8,20 @@ import { Block } from "@repo/ui/components/block";
 import { cn } from "@repo/ui/lib/utils";
 
 import { calendarWeeks, cellFor, type MonthGoal } from "@/lib/month";
-
-const DOW = ["M", "T", "W", "T", "F", "S", "S"];
+import { weekdayLetters, type WeekStart } from "@/lib/week";
 
 export function GoalMonthCalendar({
   goal,
   entries,
   today,
   color,
+  weekStartsOn,
 }: {
   goal: MonthGoal;
   entries: Record<string, boolean>;
   today: string;
   color: string;
+  weekStartsOn: WeekStart;
 }) {
   const current = today.slice(0, 7);
   const first = goal.createdOn.slice(0, 7);
@@ -59,19 +60,19 @@ export function GoalMonthCalendar({
         </button>
       </div>
       <div className="grid grid-cols-7 gap-[3px]">
-        {DOW.map((d, i) => (
+        {weekdayLetters(weekStartsOn).map((d, i) => (
           <span
             key={i}
             className={cn(
               "text-ink-3 text-center font-mono text-[9px] font-semibold",
-              i === 5 && "text-sat",
-              i === 6 && "text-sun"
+              (i + weekStartsOn) % 7 === 6 && "text-sat",
+              (i + weekStartsOn) % 7 === 0 && "text-sun"
             )}
           >
             {d}
           </span>
         ))}
-        {calendarWeeks(month)
+        {calendarWeeks(month, weekStartsOn)
           .flat()
           .map((day) => {
             const inMonth = day.startsWith(month);

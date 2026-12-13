@@ -18,7 +18,7 @@ export const userProfiles = pgTable("user_profiles", {
   bio: text("bio"),
   timezone: text("timezone").notNull().default("UTC"),
   weightUnit: text("weight_unit").notNull().default("lbs"),
-  weekStartsOn: integer("week_starts_on").notNull().default(0),
+  weekStartsOn: integer("week_starts_on").notNull().default(1),
   goalWeight: numeric("goal_weight", { precision: 6, scale: 1 }),
   weightVisibility: visibilityEnum("weight_visibility").notNull().default("private"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

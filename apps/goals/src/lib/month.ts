@@ -11,6 +11,7 @@ import {
 import type { BlockState } from "@repo/ui/components/block";
 
 import { todayInTimeZone } from "@/lib/dates";
+import type { WeekStart } from "@/lib/week";
 
 export type MonthGoal = {
   id: string;
@@ -132,11 +133,14 @@ export function monthFromParam(
   return valid && param <= current ? param : current;
 }
 
-export function calendarWeeks(month: string): string[][] {
+export function calendarWeeks(
+  month: string,
+  weekStartsOn: WeekStart
+): string[][] {
   const first = startOfMonth(parseISO(`${month}-01`));
   const last = endOfMonth(first);
-  const start = startOfWeek(first, { weekStartsOn: 1 });
-  const end = endOfWeek(last, { weekStartsOn: 1 });
+  const start = startOfWeek(first, { weekStartsOn });
+  const end = endOfWeek(last, { weekStartsOn });
   const weeks: string[][] = [];
   for (let d = start; d <= end; d = addDays(d, 7)) {
     weeks.push(

@@ -23,6 +23,7 @@ import { goalColor } from "@/lib/goal-colors";
 import { hitRate, liveStreak, targetLabel } from "@/lib/goal-stats";
 import { toMonthGoal } from "@/lib/month";
 import { requireSession } from "@/lib/session";
+import { weekStartOf } from "@/lib/week";
 import {
   getAllGoalEntries,
   getGoalById,
@@ -101,13 +102,14 @@ export default async function GoalDetailPage({
       goalId,
       today,
       goal.daysPerWeek,
+      weekStartOf(profile),
       isNumeric ? target : null
     ),
   ]);
 
   const byDate = Object.fromEntries(entries.map((e) => [e.date, e.completed]));
   const todayEntry = entries.find((e) => e.date === today);
-  const weekStart = getWeekBounds(today).start;
+  const weekStart = getWeekBounds(today, weekStartOf(profile)).start;
   const weekHits = entries.filter(
     (e) => e.completed && e.date >= weekStart && e.date <= today
   ).length;
@@ -189,6 +191,7 @@ export default async function GoalDetailPage({
           entries={byDate}
           today={today}
           color={color}
+          weekStartsOn={weekStartOf(profile)}
         />
       </Card>
 

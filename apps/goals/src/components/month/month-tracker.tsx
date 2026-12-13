@@ -5,6 +5,7 @@ import { cn } from "@repo/ui/lib/utils";
 
 import { goalColor } from "@/lib/goal-colors";
 import type { monthGrid } from "@/lib/month";
+import type { WeekStart } from "@/lib/week";
 
 type Grid = ReturnType<typeof monthGrid>;
 
@@ -13,7 +14,15 @@ function dowClass(day: string) {
   return cn(dow === 0 && "text-sun", dow === 6 && "text-sat");
 }
 
-export function MonthTracker({ grid, today }: { grid: Grid; today: string }) {
+export function MonthTracker({
+  grid,
+  today,
+  weekStartsOn,
+}: {
+  grid: Grid;
+  today: string;
+  weekStartsOn: WeekStart;
+}) {
   return (
     <>
       <div
@@ -37,7 +46,7 @@ export function MonthTracker({ grid, today }: { grid: Grid; today: string }) {
           </span>
         ))}
         {grid.days.map((day, i) => {
-          const weekBreak = i > 0 && parseISO(day).getDay() === 1;
+          const weekBreak = i > 0 && parseISO(day).getDay() === weekStartsOn;
           return [
             weekBreak && (
               <span
