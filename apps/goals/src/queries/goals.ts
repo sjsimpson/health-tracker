@@ -14,7 +14,7 @@ import { todayInTimeZone } from "@/lib/dates";
 import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
 
-function getWeekBounds(dateStr: string) {
+export function getWeekBounds(dateStr: string) {
   const date = parseISO(dateStr);
   return {
     start: format(startOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
