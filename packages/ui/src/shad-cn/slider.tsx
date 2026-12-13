@@ -43,7 +43,7 @@ function Slider({
             data-slot="slider-thumb"
             key={index}
             getAriaLabel={ariaLabel ? () => ariaLabel : undefined}
-            className="relative block size-3 shrink-0 rounded-md border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 pointer-coarse:after:-inset-4 hover:ring-1 focus-visible:ring-2 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block size-3 shrink-0 rounded-md border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 pointer-coarse:after:-inset-[17px] hover:ring-1 focus-visible:ring-2 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>
