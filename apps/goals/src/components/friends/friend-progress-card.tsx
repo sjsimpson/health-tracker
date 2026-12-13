@@ -1,65 +1,74 @@
 import Link from "next/link";
 
-import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@repo/ui/components/avatar";
+
+import { goalColor } from "@/lib/goal-colors";
 import type { FriendDayProgress } from "@/queries/friends";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@repo/ui/components/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
-
-export function FriendProgressCard({ friend }: { friend: FriendDayProgress }) {
-  const completedCount = friend.goals.filter((g) => g.checkedToday).length;
-  const initials = friend.friendName
+function initials(name: string) {
+  return name
     .split(" ")
     .map((n) => n[0])
     .join("")
     .toUpperCase()
     .slice(0, 2);
+}
+
+export function FriendProgressRow({ friend }: { friend: FriendDayProgress }) {
+  const done = friend.goals.filter((g) => g.checkedToday).length;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <Link
-          href={`/friends/${friend.friendId}`}
-          className="flex items-center gap-2 hover:underline"
-        >
-          <Avatar className="h-6 w-6">
-            <AvatarImage src={friend.friendImage ?? undefined} />
-            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
-          </Avatar>
-          <CardTitle className="text-sm">{friend.friendName}</CardTitle>
-        </Link>
-      </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground mb-2 text-xs">
-          {completedCount}/{friend.goals.length} goals today
+    <Link
+      href={`/friends/${friend.friendId}`}
+      className="border-border flex items-start gap-2.5 border-b py-2.5 last:border-b-0"
+    >
+      <Avatar className="size-7">
+        <AvatarImage src={friend.friendImage ?? undefined} alt="" />
+        <AvatarFallback className="text-[10px]">
+          {initials(friend.friendName)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-baseline justify-between gap-2 text-sm font-semibold">
+          <span className="truncate">{friend.friendName}</span>
+          <span className="text-ink-3 font-mono text-[10.5px] font-medium">
+            {done}/{friend.goals.length} today
+          </span>
         </p>
-        <div className="flex flex-wrap gap-2">
+        <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
           {friend.goals.map((goal) => (
-            <div
-              key={goal.type}
-              className="flex items-center gap-1 text-xs"
+            <li
+              key={goal.id}
+              className="text-muted-foreground flex items-center gap-1 text-xs"
             >
-              <CheckCircle
-                size={14}
-                weight={goal.checkedToday ? "fill" : "regular"}
-                className={
-                  goal.checkedToday
-                    ? "text-green-500"
-                    : "text-muted-foreground/30"
-                }
-              />
-              <span
-                className={
-                  goal.checkedToday ? "" : "text-muted-foreground"
-                }
-              >
-                {goal.type}
+              {goal.checkedToday ? (
+                <CheckCircle
+                  weight="fill"
+                  className="size-3.5"
+                  style={{ color: goalColor(goal.type) }}
+                />
+              ) : (
+                <Circle className="text-ink-3 size-3.5" />
+              )}
+              <span className="sr-only">
+                {goal.checkedToday ? "done:" : "not yet:"}
               </span>
-            </div>
+              {goal.type}
+              {goal.streak > 1 && (
+                <span className="text-ink-3 font-mono text-[10px]">
+                  {goal.streak}d
+                </span>
+              )}
+            </li>
           ))}
-        </div>
-      </CardContent>
-    </Card>
+        </ul>
+      </div>
+    </Link>
   );
 }

@@ -23,7 +23,8 @@ export function UserSearch() {
     <div className="space-y-3">
       <form onSubmit={handleSearch} className="flex gap-2">
         <Input
-          placeholder="Search by name or email..."
+          placeholder="Name or email"
+          aria-label="Search by name or email"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="flex-1"
@@ -40,10 +41,7 @@ export function UserSearch() {
               key={u.id}
               className="flex items-center justify-between rounded-md border px-3 py-2"
             >
-              <div>
-                <p className="text-sm font-medium">{u.name}</p>
-                <p className="text-muted-foreground text-xs">{u.email}</p>
-              </div>
+              <p className="text-sm font-medium">{u.name}</p>
               <Button
                 size="sm"
                 onClick={() => sendRequest.execute({ addresseeId: u.id })}

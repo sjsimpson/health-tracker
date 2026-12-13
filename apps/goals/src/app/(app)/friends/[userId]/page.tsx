@@ -1,7 +1,12 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { endOfWeek, format, parseISO, startOfWeek } from "date-fns";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+} from "@phosphor-icons/react/dist/ssr";
+import { addDays, format, parseISO, subDays } from "date-fns";
 import { and, eq, gte, lte } from "drizzle-orm";
 
 import { auth } from "@repo/auth";
@@ -13,17 +18,23 @@ import {
   userProfiles,
   weightEntries,
 } from "@repo/db/schema";
-import { Badge } from "@repo/ui/components/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
+import { Block } from "@repo/ui/components/block";
+import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
-import { getUserToday } from "@/queries/profile";
+import { todayInTimeZone } from "@/lib/dates";
+import { goalColor } from "@/lib/goal-colors";
+import { liveStreak, targetLabel } from "@/lib/goal-stats";
+import { weightTrend } from "@/lib/weight-trend";
+import { areFriends } from "@/queries/friends";
+import { getWeekBounds } from "@/queries/goals";
 import { BackLink } from "@/components/layout/back-link";
+
+const trendCopy = {
+  up: { icon: ArrowUpRight, label: "Trending up" },
+  down: { icon: ArrowDownRight, label: "Trending down" },
+  steady: { icon: ArrowRight, label: "Holding steady" },
+} as const;
 
 export default async function FriendProfilePage({
   params,
@@ -33,149 +44,145 @@ export default async function FriendProfilePage({
   const { userId: friendId } = await params;
   const session = await auth.api.getSession({ headers: await headers() });
 
-  const [friend, today] = await Promise.all([
+  if (!(await areFriends(session!.user.id, friendId))) {
+    notFound();
+  }
+
+  const [friend, profile] = await Promise.all([
     db.query.user.findFirst({ where: eq(user.id, friendId) }),
-    getUserToday(session!.user.id),
+    db.query.userProfiles.findFirst({
+      where: eq(userProfiles.userId, friendId),
+    }),
   ]);
 
   if (!friend) {
     notFound();
   }
 
-  const now = parseISO(today);
-  const start = format(startOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
-  const end = format(endOfWeek(now, { weekStartsOn: 1 }), "yyyy-MM-dd");
+  const today = todayInTimeZone(profile?.timezone);
+  const { start } = getWeekBounds(today);
+  const days = Array.from({ length: 7 }, (_, i) =>
+    format(addDays(parseISO(start), i), "yyyy-MM-dd")
+  );
 
-  const friendGoals = await db.query.goals.findMany({
-    where: and(
-      eq(goals.userId, friendId),
-      eq(goals.isActive, true),
-      eq(goals.visibility, "public")
-    ),
-    with: {
-      streak: true,
-    },
-  });
-
-  const todayEntries = await db.query.goalEntries.findMany({
-    where: and(eq(goalEntries.userId, friendId), eq(goalEntries.date, today)),
-  });
-  const todaySet = new Set(todayEntries.map((e) => e.goalId));
-
-  const weekEntries = await db.query.goalEntries.findMany({
-    where: and(
-      eq(goalEntries.userId, friendId),
-      gte(goalEntries.date, start),
-      lte(goalEntries.date, end)
-    ),
-  });
-  const weekCountMap = new Map<string, number>();
-  for (const entry of weekEntries) {
-    weekCountMap.set(entry.goalId, (weekCountMap.get(entry.goalId) ?? 0) + 1);
-  }
-
-  const friendProfile = await db.query.userProfiles.findFirst({
-    where: eq(userProfiles.userId, friendId),
-  });
-
-  const latestWeight =
-    friendProfile?.weightVisibility !== "private"
-      ? await db.query.weightEntries.findFirst({
-          where: eq(weightEntries.userId, friendId),
-          orderBy: (w, { desc }) => [desc(w.date)],
+  const [friendGoals, weekEntries, weights] = await Promise.all([
+    db.query.goals.findMany({
+      where: and(
+        eq(goals.userId, friendId),
+        eq(goals.isActive, true),
+        eq(goals.visibility, "public")
+      ),
+      with: { streak: true },
+    }),
+    db.query.goalEntries.findMany({
+      where: and(
+        eq(goalEntries.userId, friendId),
+        gte(goalEntries.date, start),
+        lte(goalEntries.date, today)
+      ),
+    }),
+    profile?.weightVisibility === "public"
+      ? db.query.weightEntries.findMany({
+          where: and(
+            eq(weightEntries.userId, friendId),
+            gte(
+              weightEntries.date,
+              format(subDays(parseISO(today), 13), "yyyy-MM-dd")
+            )
+          ),
         })
-      : null;
+      : Promise.resolve([]),
+  ]);
+
+  const done = new Set(
+    weekEntries.filter((e) => e.completed).map((e) => `${e.goalId}:${e.date}`)
+  );
+  const trend = weightTrend(
+    weights.map((w) => ({ date: w.date, weight: Number(w.weight) })),
+    today
+  );
+  const TrendIcon = trend ? trendCopy[trend].icon : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         back={<BackLink href="/friends" label="Friends" />}
-        eyebrow={friend.email}
+        eyebrow={`${friendGoals.length} public goal${friendGoals.length === 1 ? "" : "s"}`}
         title={friend.name}
       />
 
-      {latestWeight && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Latest Weight</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-semibold">
-              {latestWeight.weight} {latestWeight.unit}
-            </p>
-            <p className="text-muted-foreground text-xs">{latestWeight.date}</p>
-          </CardContent>
+      {trend && TrendIcon && (
+        <Card className="flex-row items-center gap-2 px-3 py-2.5">
+          <TrendIcon weight="bold" className="text-sat size-5" />
+          <p className="text-sm font-semibold">
+            Weight: {trendCopy[trend].label.toLowerCase()}
+          </p>
+          <span className="text-ink-3 ml-auto font-mono text-[10.5px]">
+            this week vs last
+          </span>
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">This Week&apos;s Goals</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {friendGoals.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No visible goals.</p>
-          ) : (
-            <div className="space-y-3">
-              {friendGoals.map((goal) => {
-                const isCheckedToday = todaySet.has(goal.id);
-                const weekCount = weekCountMap.get(goal.id) ?? 0;
-                const weekDone = weekCount >= goal.daysPerWeek;
-
-                return (
-                  <div
-                    key={goal.id}
-                    className="flex items-center gap-3 rounded-md border px-3 py-2"
-                  >
-                    <div
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                        isCheckedToday
-                          ? "border-green-500 bg-green-500 text-white"
-                          : "border-border"
-                      }`}
-                    >
-                      {isCheckedToday && (
-                        <svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 14 14"
-                          fill="none"
-                        >
-                          <path
-                            d="M11.5 4L5.5 10L2.5 7"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">{goal.type}</p>
-                      <p className="text-muted-foreground text-xs">
-                        {weekCount} / {goal.daysPerWeek} days this week
-                      </p>
-                    </div>
-                    {weekDone && (
-                      <Badge
-                        variant="secondary"
-                        className="text-xs text-green-600"
-                      >
-                        Week done
-                      </Badge>
-                    )}
-                    {goal.streak && goal.streak.currentStreak > 0 && (
-                      <Badge variant="outline" className="text-xs">
-                        {goal.streak.currentStreak}d streak
-                      </Badge>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
+      <Card className="gap-0 px-3 py-2">
+        <p className="label-mono text-ink-3 pt-0.5 pb-1 text-[9.5px]">
+          This week
+        </p>
+        {friendGoals.length === 0 ? (
+          <p className="text-muted-foreground py-3 text-sm">
+            {friend.name} hasn&apos;t shared any goals yet.
+          </p>
+        ) : (
+          friendGoals.map((goal) => {
+            const color = goalColor(goal.type);
+            const hits = days.filter((d) => done.has(`${goal.id}:${d}`)).length;
+            return (
+              <div
+                key={goal.id}
+                className="border-border border-b py-2.5 last:border-b-0"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold">
+                    <i
+                      className="size-[7px] rounded-full"
+                      style={{ background: color }}
+                    />
+                    {goal.type}
+                  </span>
+                  <span className="text-ink-3 font-mono text-[10px]">
+                    <b className="text-foreground">
+                      {hits}/{goal.daysPerWeek}
+                    </b>{" "}
+                    this week ·{" "}
+                    <b className="text-foreground">
+                      {liveStreak(goal.streak, today)}d
+                    </b>{" "}
+                    streak
+                  </span>
+                </div>
+                <p className="text-ink-3 mt-0.5 font-mono text-[10.5px]">
+                  {targetLabel({ ...goal, targetValue: null })}
+                </p>
+                <div className="mt-1.5 flex gap-[3px]">
+                  {days.map((day) => (
+                    <Block
+                      key={day}
+                      color={color}
+                      today={day === today}
+                      state={
+                        day > today
+                          ? "future"
+                          : done.has(`${goal.id}:${day}`)
+                            ? "on"
+                            : "empty"
+                      }
+                      className="size-[18px]"
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
       </Card>
     </div>
   );

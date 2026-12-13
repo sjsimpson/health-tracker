@@ -19,7 +19,7 @@ import {
   getWeekBounds,
 } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
-import { FriendProgressCard } from "@/components/friends/friend-progress-card";
+import { FriendProgressRow } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
 import { TodayCard } from "@/components/today/today-card";
 import { WeekCard } from "@/components/today/week-card";
@@ -91,26 +91,18 @@ async function TodaySection({
   );
 }
 
-async function FriendsSection({
-  userId,
-  today,
-}: {
-  userId: string;
-  today: string;
-}) {
-  const friendsProgress = await getFriendsDayProgress(userId, today);
+async function FriendsSection({ userId }: { userId: string }) {
+  const friendsProgress = await getFriendsDayProgress(userId);
 
   if (friendsProgress.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <h2 className="text-lg font-semibold">Friends</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {friendsProgress.map((friend) => (
-          <FriendProgressCard key={friend.friendId} friend={friend} />
-        ))}
-      </div>
-    </div>
+    <Card className="gap-0 px-3 py-2">
+      <p className="label-mono text-ink-3 pt-0.5 text-[9.5px]">Friends today</p>
+      {friendsProgress.map((friend) => (
+        <FriendProgressRow key={friend.friendId} friend={friend} />
+      ))}
+    </Card>
   );
 }
 
@@ -144,7 +136,7 @@ export default async function DashboardPage() {
       </div>
 
       <Suspense fallback={null}>
-        <FriendsSection userId={userId} today={todayStr} />
+        <FriendsSection userId={userId} />
       </Suspense>
     </div>
   );
