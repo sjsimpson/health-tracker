@@ -1,7 +1,10 @@
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
-export default function FoodsPage() {
+import { requireSession } from "@/lib/session";
+
+export default async function FoodsPage() {
+  await requireSession();
   return (
     <div className="space-y-4">
       <PageHeader title="Foods" />
