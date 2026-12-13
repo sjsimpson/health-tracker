@@ -155,6 +155,18 @@ describe("calculateCurrentStreak", () => {
       calculateCurrentStreak("g1", null, null, "2026-11-02")
     ).resolves.toEqual({ currentStreak: 3, longestStreak: 3 });
   });
+
+  it("crosses the spring DST change", async () => {
+    entries([
+      { date: "2026-03-10" },
+      { date: "2026-03-09" },
+      { date: "2026-03-08" },
+      { date: "2026-03-07" },
+    ]);
+    await expect(
+      calculateCurrentStreak("g1", null, null, "2026-03-10")
+    ).resolves.toEqual({ currentStreak: 4, longestStreak: 4 });
+  });
 });
 
 describe("getGoalChartData", () => {
@@ -198,6 +210,20 @@ describe("getGoalChartData", () => {
     entries([]);
     const data = await getGoalChartData("g1", "2026-12-03", 3, null, 6);
     expect(data.months.map((m) => m.monthLabel)).toEqual(["10/26", "11/26"]);
+  });
+
+  it("has one entry per date across the fall DST change", async () => {
+    entries([]);
+    const data = await getGoalChartData("g1", "2026-11-03", 3, null, 1);
+    expect(data.days.map((d) => d.date)).toEqual([
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
+    ]);
   });
 });
 
@@ -271,6 +297,24 @@ describe("getCalendarData", () => {
       "2026-03-08",
       "2026-03-09",
       "2026-03-10",
+    ]);
+  });
+
+  it("walks across the fall DST change one day at a time", async () => {
+    entries([]);
+    const g = { ...goalsList[0], createdAt: new Date("2026-10-01T12:00:00Z") };
+    findGoals.mockResolvedValue([g] as never);
+    const data = await getCalendarData(
+      "u1",
+      "2026-10-31",
+      "2026-11-03",
+      "America/New_York"
+    );
+    expect([...data.keys()]).toEqual([
+      "2026-10-31",
+      "2026-11-01",
+      "2026-11-02",
+      "2026-11-03",
     ]);
   });
 });
