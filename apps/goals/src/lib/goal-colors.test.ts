@@ -12,4 +12,22 @@ describe("goalColor", () => {
     expect(goalColor("Stretching")).toBe(goalColor("stretching"));
     expect(goalColor("Stretching")).toMatch(/^#[0-9a-f]{6}$/);
   });
+
+  it("never gives a custom type one of the built-in colors", () => {
+    const builtIn = new Set(
+      [
+        "Calories",
+        "Protein",
+        "Gym",
+        "Water",
+        "Steps",
+        "Reading",
+        "Sleep",
+        "Meditation",
+      ].map(goalColor)
+    );
+    for (const type of Array.from({ length: 200 }, (_, i) => `Custom ${i}`)) {
+      expect(builtIn.has(goalColor(type))).toBe(false);
+    }
+  });
 });

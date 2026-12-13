@@ -9,15 +9,15 @@ const knownTypeColors: Record<string, string> = {
   Meditation: "#3f8f3a",
 };
 
-const palette = [
-  "#e2461d",
-  "#2b57e8",
-  "#8b4fd6",
-  "#0f9c8c",
-  "#d99a00",
-  "#c2397a",
-  "#3f8f3a",
-  "#6b7280",
+const customPalette = [
+  "#1f8fd1",
+  "#7a7a12",
+  "#8b5a2b",
+  "#3b3f9e",
+  "#d65c86",
+  "#4f8a14",
+  "#5b7c99",
+  "#9e3b3b",
 ];
 
 export function goalColor(type: string): string {
@@ -27,5 +27,5 @@ export function goalColor(type: string): string {
   for (const char of type.toLowerCase()) {
     hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   }
-  return palette[hash % palette.length];
+  return customPalette[hash % customPalette.length];
 }
