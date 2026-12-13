@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  cellFor,
+  dayShares,
+  monthDays,
+  monthFromParam,
+  monthGrid,
+  perfectDays,
+  toMonthGoal,
+} from "./month";
+
+const gym = {
+  id: "gym",
+  type: "Gym",
+  createdOn: "2026-11-09",
+  archivedOn: null,
+};
+
+describe("monthDays", () => {
+  it("lists every day of the month", () => {
+    expect(monthDays("2026-02")).toHaveLength(28);
+    expect(monthDays("2028-02")).toHaveLength(29);
+    expect(monthDays("2026-12").at(-1)).toBe("2026-12-31");
+  });
+});
+
+describe("cellFor", () => {
+  const today = "2026-12-04";
+
+  it("is blank before the goal started and marks the start day", () => {
+    expect(cellFor(gym, "2026-11-08", today, undefined).state).toBe("none");
+    expect(cellFor(gym, "2026-11-09", today, undefined).state).toBe("start");
+  });
+
+  it("shows a check-in on the start day instead of the marker", () => {
+    expect(cellFor(gym, "2026-11-09", today, true).state).toBe("on");
+  });
+
+  it("fills done days and tints partial ones", () => {
+    expect(cellFor(gym, "2026-11-20", today, true).state).toBe("on");
+    expect(cellFor(gym, "2026-11-20", today, false).state).toBe("half");
+    expect(cellFor(gym, "2026-11-20", today, undefined).state).toBe("empty");
+  });
+
+  it("outlines today and dashes the future", () => {
+    expect(cellFor(gym, today, today, undefined)).toEqual({
+      state: "empty",
+      today: true,
+    });
+    expect(cellFor(gym, today, today, true)).toEqual({
+      state: "on",
+      today: true,
+    });
+    expect(cellFor(gym, "2026-12-05", today, undefined).state).toBe("future");
+  });
+
+  it("marks the archive day and blanks after it", () => {
+    const archived = { ...gym, archivedOn: "2026-11-20" };
+    expect(cellFor(archived, "2026-11-20", today, undefined).state).toBe("end");
+    expect(cellFor(archived, "2026-11-21", today, undefined).state).toBe(
+      "none"
+    );
+  });
+});
+
+describe("monthGrid", () => {
+  it("leaves out goals that start after or end before the month", () => {
+    const later = { ...gym, id: "later", createdOn: "2026-12-10" };
+    const gone = { ...gym, id: "gone", archivedOn: "2026-10-30" };
+    const grid = monthGrid([gym, later, gone], [], "2026-11", "2026-12-04");
+    expect(grid.rows.map((r) => r.goal.id)).toEqual(["gym"]);
+  });
+
+  it("counts perfect days only before today, across all goals that count", () => {
+    const water = { ...gym, id: "water", type: "Water" };
+    const entries = [
+      { goalId: "gym", date: "2026-12-01", completed: true },
+      { goalId: "water", date: "2026-12-01", completed: true },
+      { goalId: "gym", date: "2026-12-02", completed: true },
+      { goalId: "gym", date: "2026-12-04", completed: true },
+      { goalId: "water", date: "2026-12-04", completed: true },
+    ];
+    const grid = monthGrid([gym, water], entries, "2026-12", "2026-12-04");
+    expect(perfectDays(grid, "2026-12-04")).toBe(1);
+    expect(dayShares(grid).slice(0, 3)).toEqual([1, 0.5, 0]);
+  });
+});
+
+describe("monthFromParam", () => {
+  const today = "2026-12-04";
+
+  it("takes a past month as given", () => {
+    expect(monthFromParam("2026-10", today)).toBe("2026-10");
+  });
+
+  it("falls back to this month for anything else", () => {
+    for (const bad of [
+      undefined,
+      "",
+      "garbage",
+      "2026-13",
+      "2026-00",
+      "2026-1",
+      "2027-01",
+      "0000-01",
+    ]) {
+      expect(monthFromParam(bad, today)).toBe("2026-12");
+    }
+  });
+});
+
+describe("toMonthGoal", () => {
+  const goal = {
+    id: "g",
+    type: "Gym",
+    createdAt: new Date("2026-11-10T03:00:00Z"),
+    updatedAt: new Date("2026-11-20T03:00:00Z"),
+  };
+
+  it("dates an archived goal's start and end in the user's zone", () => {
+    expect(
+      toMonthGoal({ ...goal, isActive: false }, "America/Los_Angeles")
+    ).toMatchObject({ createdOn: "2026-11-09", archivedOn: "2026-11-19" });
+  });
+
+  it("gives an active goal no end", () => {
+    expect(toMonthGoal({ ...goal, isActive: true }, "UTC")).toMatchObject({
+      createdOn: "2026-11-10",
+      archivedOn: null,
+    });
+  });
+});
+
+describe("dayShares", () => {
+  const cells = (states: string[]) =>
+    ({
+      days: ["2026-12-01"],
+      rows: states.map((state) => ({ cells: [{ state, today: false }] })),
+    }) as unknown as Parameters<typeof dayShares>[0];
+
+  it("counts done over on, half and missed, leaving out none and future", () => {
+    expect(dayShares(cells(["on", "half", "none", "future"]))).toEqual([0.5]);
+  });
+
+  it("is zero when no goal counts that day", () => {
+    expect(dayShares(cells(["none", "future"]))).toEqual([0]);
+  });
+});
