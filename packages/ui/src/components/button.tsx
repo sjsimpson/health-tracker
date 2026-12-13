@@ -24,6 +24,7 @@ function Button({
     <ShadCnButton
       disabled={disabled || loading}
       nativeButton={nativeButton ?? !props.render}
+      role={props.render && !nativeButton ? "link" : undefined}
       {...props}
     >
       {loading && (
