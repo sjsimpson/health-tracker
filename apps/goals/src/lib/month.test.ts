@@ -4,6 +4,7 @@ import {
   calendarWeeks,
   cellFor,
   dayShares,
+  goalChains,
   monthDays,
   monthFromParam,
   monthGrid,
@@ -67,8 +68,18 @@ describe("cellFor", () => {
 
 describe("monthGrid", () => {
   it("leaves out goals that start after or end before the month", () => {
-    const later = { ...gym, id: "later", createdOn: "2026-12-10" };
-    const gone = { ...gym, id: "gone", archivedOn: "2026-10-30" };
+    const later = {
+      ...gym,
+      id: "later",
+      type: "Water",
+      createdOn: "2026-12-10",
+    };
+    const gone = {
+      ...gym,
+      id: "gone",
+      type: "Steps",
+      archivedOn: "2026-10-30",
+    };
     const grid = monthGrid([gym, later, gone], [], "2026-11", "2026-12-04");
     expect(grid.rows.map((r) => r.goal.id)).toEqual(["gym"]);
   });
@@ -85,6 +96,51 @@ describe("monthGrid", () => {
     const grid = monthGrid([gym, water], entries, "2026-12", "2026-12-04");
     expect(perfectDays(grid, "2026-12-04")).toBe(1);
     expect(dayShares(grid).slice(0, 3)).toEqual([1, 0.5, 0]);
+  });
+});
+
+describe("goalChains", () => {
+  const old = {
+    ...gym,
+    id: "old",
+    createdOn: "2026-11-01",
+    archivedOn: "2026-11-15",
+  };
+  const next = { ...gym, id: "next", type: "gym", createdOn: "2026-11-15" };
+
+  it("joins a goal and the same-type goal that replaced it into one row", () => {
+    const [chain, ...rest] = goalChains([next, old]);
+    expect(rest).toHaveLength(0);
+    expect(chain.members.map((m) => m.id)).toEqual(["old", "next"]);
+    expect(chain.goal).toMatchObject({
+      id: "next",
+      createdOn: "2026-11-01",
+      archivedOn: null,
+    });
+  });
+
+  it("keeps goals that overlap, or differ in type, apart", () => {
+    const overlapping = { ...gym, id: "both", createdOn: "2026-11-10" };
+    expect(goalChains([old, overlapping])).toHaveLength(2);
+    expect(goalChains([old, { ...next, type: "Water" }])).toHaveLength(2);
+  });
+
+  it("counts each day against the goal that was active that day", () => {
+    const entries = [
+      { goalId: "old", date: "2026-11-14", completed: true },
+      { goalId: "next", date: "2026-11-14", completed: false },
+      { goalId: "old", date: "2026-11-15", completed: true },
+      { goalId: "next", date: "2026-11-15", completed: false },
+      { goalId: "next", date: "2026-11-16", completed: true },
+    ];
+    const grid = monthGrid([old, next], entries, "2026-11", "2026-11-20");
+    expect(grid.rows).toHaveLength(1);
+    const state = (day: string) =>
+      grid.rows[0].cells[grid.days.indexOf(day)].state;
+    expect(state("2026-11-14")).toBe("on");
+    expect(state("2026-11-15")).toBe("half");
+    expect(state("2026-11-16")).toBe("on");
+    expect(state("2026-11-17")).toBe("empty");
   });
 });
 

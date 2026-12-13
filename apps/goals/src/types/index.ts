@@ -75,6 +75,15 @@ export function isCompleted(
   return direction === "under" ? value <= targetValue : value >= targetValue;
 }
 
+export function entryCompleted(
+  value: number | null,
+  targetValue: number | null,
+  direction: string | null
+): boolean {
+  if (targetValue === null) return true;
+  return value !== null && isCompleted(value, targetValue, direction);
+}
+
 export function isKnownGoalType(type: string): type is KnownGoalType {
   return knownGoalTypes.includes(type as KnownGoalType);
 }
@@ -129,6 +138,8 @@ export const updateGoalSchema = z.object({
   visibility: z.enum(visibilities).optional(),
   isActive: z.boolean().optional(),
 });
+
+export const replaceGoalSchema = updateGoalSchema.omit({ isActive: true });
 
 export const checkInSchema = z.object({
   goalId: z.string(),
