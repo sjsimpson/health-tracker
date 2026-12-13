@@ -52,7 +52,7 @@ need_up() { [[ -f "$state/env" ]] || { echo "no stack $name: run qa-stack up fir
 # Slots cap how many stacks run at once on this machine, across repos and
 # kits (QA_MAX_STACKS, default 3): taking one is an atomic mkdir; its owner
 # file holds the stack's state dir, and a slot whose state dir is gone is
-# stale and gets reclaimed. Same format as zamp's qa-stack.
+# stale and gets reclaimed. Format: the contract, qa-stack.md.
 slots="${XDG_CACHE_HOME:-$HOME/.cache}/qa-stack/slots"
 slot_held() { grep -lx "$state" "$slots"/*/owner 2>/dev/null | head -1 || true; }
 take_slot() {
