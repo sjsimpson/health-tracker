@@ -26,3 +26,15 @@ Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio
 ## Deploy
 
 Vercel project root directory: `apps/goals`.
+
+## QA stack
+
+A throwaway copy of the app per worktree (own Postgres, seeded test users, random ports), for agents and parallel QA:
+
+```bash
+scripts/qa-stack up     # prints the app URL when healthy
+scripts/qa-stack sql -e 'select email from "user"'
+scripts/qa-stack down   # drops the database and containers
+```
+
+Settings in `scripts/qa-stack.conf`. It reads the root `.env.local` (the worktree's, else the main checkout's) and overrides the database, auth URL and Google keys.
