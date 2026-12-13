@@ -34,6 +34,14 @@ export type TodayGoal = {
 
 type Status = { done: boolean; value: number | null };
 
+async function settle<T>(call: Promise<T>): Promise<T | undefined> {
+  try {
+    return await call;
+  } catch {
+    return undefined;
+  }
+}
+
 function formatNumber(n: number) {
   return n.toLocaleString("en-US");
 }
@@ -86,7 +94,9 @@ export function TodayCard({
   ) {
     startTransition(async () => {
       setStatus({ id: goal.id, done: checked, value: null });
-      const result = await checkIn({ goalId: goal.id, date: today, checked });
+      const result = await settle(
+        checkIn({ goalId: goal.id, date: today, checked })
+      );
       if (!result?.data) failed(goal, toastId);
     });
   }
@@ -119,7 +129,9 @@ export function TodayCard({
         ),
         value,
       });
-      const result = await checkIn({ goalId: goal.id, date: today, value });
+      const result = await settle(
+        checkIn({ goalId: goal.id, date: today, value })
+      );
       if (!result?.data) failed(goal, toastId);
     });
   }
@@ -127,7 +139,9 @@ export function TodayCard({
   function clearValue(goal: TodayGoal, toastId?: string | number) {
     startTransition(async () => {
       setStatus({ id: goal.id, done: false, value: null });
-      const result = await undoCheckIn({ goalId: goal.id, date: today });
+      const result = await settle(
+        undoCheckIn({ goalId: goal.id, date: today })
+      );
       if (!result?.data) failed(goal, toastId);
     });
   }

@@ -123,6 +123,16 @@ describe("TodayCard", () => {
     );
   });
 
+  it("shows the error instead of crashing when the request fails", async () => {
+    checkIn.mockRejectedValue(new TypeError("Failed to fetch"));
+    show([gym]);
+    await click("Check Gym");
+    expect(dismissed).toEqual([1]);
+    expect(toasts.at(-1)?.message).toBe(
+      "Couldn't save Gym. Try again in a moment."
+    );
+  });
+
   it("restores the exact value when a clear is undone", async () => {
     const serverSays = show([{ ...steps, todayValue: 6000 }]);
     await click("Clear Steps");
