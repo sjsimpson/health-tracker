@@ -1,5 +1,5 @@
 import { addUser, resetDb } from "@/test/db";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@repo/db";
@@ -19,6 +19,7 @@ import {
 } from "./friends";
 
 const today = format(new Date(), "yyyy-MM-dd");
+const daysAgo = (n: number) => format(subDays(new Date(), n), "yyyy-MM-dd");
 
 async function addGoal(
   userId: string,
@@ -50,7 +51,7 @@ beforeEach(async () => {
   await addUser("sam", "Sam");
   await addUser("pat", "Pat_Jones");
   await db.insert(userProfiles).values(
-    ["me", "alex", "sam"].map((userId) => ({
+    ["me", "alex", "sam", "pat"].map((userId) => ({
       userId,
       displayName: userId,
       timezone: "America/New_York",
@@ -86,9 +87,16 @@ describe("getFriendProfile", () => {
     expect(await getFriendProfile("me", "me")).toBeNull();
   });
 
-  it("returns only public goals and their entries", async () => {
+  it("returns only public, active goals and this week's entries", async () => {
     const shown = await addGoal("alex", "Gym");
     await addGoal("alex", "Diary", { visibility: "private" });
+    await addGoal("alex", "Old", { isActive: false });
+    await db.insert(goalEntries).values({
+      goalId: shown,
+      userId: "alex",
+      date: daysAgo(8),
+      completed: true,
+    });
 
     const profile = await getFriendProfile("me", "alex");
 
@@ -96,10 +104,10 @@ describe("getFriendProfile", () => {
     expect(profile?.weekEntries.map((e) => e.goalId)).toEqual([shown]);
   });
 
-  it("shows weight only when the friend made it public", async () => {
+  it("shows the last two weeks of weight only when the friend made it public", async () => {
     await db.insert(friendships).values({
-      requesterId: "me",
-      addresseeId: "pat",
+      requesterId: "pat",
+      addresseeId: "me",
       status: "accepted",
     });
     for (const userId of ["alex", "pat"]) {
@@ -107,9 +115,14 @@ describe("getFriendProfile", () => {
         .insert(weightEntries)
         .values({ userId, weight: "170.0", date: today });
     }
+    await db
+      .insert(weightEntries)
+      .values({ userId: "alex", weight: "172.0", date: daysAgo(14) });
 
     expect((await getFriendProfile("me", "alex"))?.weights).toHaveLength(1);
-    expect((await getFriendProfile("me", "pat"))?.weights).toEqual([]);
+    const pat = await getFriendProfile("me", "pat");
+    expect(pat).not.toBeNull();
+    expect(pat?.weights).toEqual([]);
   });
 });
 
@@ -124,8 +137,10 @@ describe("searchUsers", () => {
 
   it("treats % and _ in a name search as plain characters", async () => {
     expect(await searchUsers("%", "me")).toEqual([]);
-    expect((await searchUsers("t_j", "me")).map((u) => u.id)).toEqual([]);
-    expect((await searchUsers("Pat_", "me")).map((u) => u.id)).toEqual(["pat"]);
+    await addUser("patx", "PatXJones");
+    expect((await searchUsers("Pat_J", "me")).map((u) => u.id)).toEqual([
+      "pat",
+    ]);
   });
 });
 
