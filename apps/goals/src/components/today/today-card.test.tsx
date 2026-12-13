@@ -180,4 +180,39 @@ describe("TodayCard", () => {
     const rows = screen.getAllByRole("listitem").map((li) => li.textContent);
     expect(rows[0]).toContain("Gym");
   });
+
+  it("stamps a check that takes the streak to a milestone", async () => {
+    checkIn.mockResolvedValue({ data: { completed: true, currentStreak: 7 } });
+    show([gym]);
+    await click("Check Gym");
+    expect(screen.getByRole("status").textContent).toBe("7-day Gym streak");
+    await click("7-day Gym streak. Dismiss");
+    expect(screen.queryByRole("button", { name: /streak/ })).toBeNull();
+  });
+
+  it("doesn't stamp an ordinary day or a missed value", async () => {
+    checkIn.mockResolvedValue({ data: { completed: true, currentStreak: 6 } });
+    show([gym, steps]);
+    await click("Check Gym");
+    expect(screen.queryByRole("button", { name: /streak/ })).toBeNull();
+
+    checkIn.mockResolvedValue({ data: { completed: false, currentStreak: 7 } });
+    await click("Add Steps");
+    fireEvent.change(screen.getByRole("spinbutton"), {
+      target: { value: "400" },
+    });
+    await act(async () => {
+      fireEvent.submit(screen.getByRole("spinbutton").closest("form")!);
+    });
+    expect(screen.queryByRole("button", { name: /streak/ })).toBeNull();
+  });
+
+  it("takes the stamp down when the check is undone", async () => {
+    checkIn.mockResolvedValue({ data: { completed: true, currentStreak: 7 } });
+    show([gym]);
+    await click("Check Gym");
+    checkIn.mockResolvedValue({ data: { completed: false, currentStreak: 0 } });
+    await act(async () => toasts.at(-1)?.undo?.());
+    expect(screen.queryByRole("button", { name: /streak/ })).toBeNull();
+  });
 });

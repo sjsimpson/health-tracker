@@ -13,7 +13,7 @@ vi.mock("@repo/auth", () => ({
   },
 }));
 vi.mock("@/queries/goals", () => ({
-  calculateCurrentStreak: async () => ({ currentStreak: 0, longestStreak: 0 }),
+  calculateCurrentStreak: async () => ({ currentStreak: 7, longestStreak: 9 }),
 }));
 
 const inserted: { table: unknown; values: unknown }[] = [];
@@ -106,5 +106,35 @@ describe("checkIn on a check-off goal", () => {
     const result = await checkIn({ ...input, checked: true });
     expect(result?.data).toBeUndefined();
     expect(entryInserts()).toHaveLength(0);
+  });
+});
+
+describe("checkIn's result", () => {
+  const input = { goalId: "g1", date: "2026-12-13" };
+  const steps = { ...gym, targetValue: "10000", targetDirection: "over" };
+
+  it("reports a check as completed with the new streak", async () => {
+    entryToday(false);
+    const result = await checkIn({ ...input, checked: true });
+    expect(result?.data).toEqual({
+      checked: true,
+      completed: true,
+      currentStreak: 7,
+    });
+  });
+
+  it("reports an uncheck as not completed", async () => {
+    entryToday(true);
+    const result = await checkIn({ ...input, checked: false });
+    expect(result?.data).toMatchObject({ completed: false });
+  });
+
+  it("judges a value against the target", async () => {
+    vi.mocked(db.query.goals.findFirst).mockResolvedValue(steps as never);
+    entryToday(false);
+    const hit = await checkIn({ ...input, value: 10500 });
+    expect(hit?.data).toMatchObject({ completed: true, currentStreak: 7 });
+    const miss = await checkIn({ ...input, value: 400 });
+    expect(miss?.data).toMatchObject({ completed: false });
   });
 });
