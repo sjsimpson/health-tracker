@@ -54,8 +54,7 @@ export function goalChains<G extends MonthGoal>(goals: G[]) {
       const last = members.at(-1)!;
       return (
         last.type.toLowerCase() === goal.type.toLowerCase() &&
-        last.archivedOn !== null &&
-        last.archivedOn <= goal.createdOn
+        last.archivedOn === goal.createdOn
       );
     });
     if (chain) chain.push(goal);

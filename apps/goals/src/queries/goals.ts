@@ -1,4 +1,4 @@
-import { isCompleted as checkCompleted } from "@/types";
+import { isCompleted as checkCompleted, entryCompleted } from "@/types";
 import {
   addDays,
   differenceInCalendarDays,
@@ -272,10 +272,11 @@ export async function calculateCurrentStreak(
   const completedDates = new Set(
     entries
       .filter((e) =>
-        targetValue !== null
-          ? e.value !== null &&
-            checkCompleted(Number(e.value), targetValue, targetDirection)
-          : true
+        entryCompleted(
+          e.value === null ? null : Number(e.value),
+          targetValue,
+          targetDirection
+        )
       )
       .map((e) => e.date)
   );

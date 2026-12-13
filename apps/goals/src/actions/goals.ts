@@ -173,10 +173,14 @@ export const replaceGoal = authedAction
 
     const replacement = await db.transaction(async (tx) => {
       const now = new Date();
-      await tx
+      const archived = await tx
         .update(goals)
         .set({ isActive: false, archivedAt: now, updatedAt: now })
-        .where(eq(goals.id, goalId));
+        .where(and(eq(goals.id, goalId), eq(goals.isActive, true)))
+        .returning({ id: goals.id });
+      if (archived.length === 0) {
+        throw new Error("Goal not found");
+      }
       const [created] = await tx
         .insert(goals)
         .values({

@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { changesHowDaysCount, GoalEditForm } from "./goal-edit-form";
+import { GoalEditForm, needsHistoryChoice } from "./goal-edit-form";
 
 const calls: { action: string; input: unknown }[] = [];
 vi.mock("next/navigation", () => ({
@@ -62,23 +62,23 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("changesHowDaysCount", () => {
+describe("needsHistoryChoice", () => {
   it("is true for a new target, direction or days per week", () => {
-    expect(changesHowDaysCount(steps, base)).toBe(false);
-    expect(changesHowDaysCount(steps, { ...base, targetValue: 9000 })).toBe(
+    expect(needsHistoryChoice(steps, base)).toBe(false);
+    expect(needsHistoryChoice(steps, { ...base, targetValue: 9000 })).toBe(
       true
     );
     expect(
-      changesHowDaysCount(steps, { ...base, targetDirection: "under" })
+      needsHistoryChoice(steps, { ...base, targetDirection: "under" })
     ).toBe(true);
-    expect(changesHowDaysCount(steps, { ...base, daysPerWeek: 6 })).toBe(true);
+    expect(needsHistoryChoice(steps, { ...base, daysPerWeek: 6 })).toBe(true);
   });
 
   it("is false for visibility or unit alone", () => {
-    expect(changesHowDaysCount(steps, { ...base, visibility: "public" })).toBe(
+    expect(needsHistoryChoice(steps, { ...base, visibility: "public" })).toBe(
       false
     );
-    expect(changesHowDaysCount(steps, { ...base, unit: "km" })).toBe(false);
+    expect(needsHistoryChoice(steps, { ...base, unit: "km" })).toBe(false);
   });
 });
 

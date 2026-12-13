@@ -119,6 +119,11 @@ describe("goalChains", () => {
     });
   });
 
+  it("keeps a goal re-created after a gap in its own row", () => {
+    const later = { ...next, createdOn: "2026-11-20" };
+    expect(goalChains([old, later])).toHaveLength(2);
+  });
+
   it("keeps goals that overlap, or differ in type, apart", () => {
     const overlapping = { ...gym, id: "both", createdOn: "2026-11-10" };
     expect(goalChains([old, overlapping])).toHaveLength(2);

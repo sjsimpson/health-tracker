@@ -119,6 +119,29 @@ describe("updateGoal with a new target", () => {
     });
   });
 
+  it("re-checks when only the direction flips", async () => {
+    const id = await stepsGoal();
+    await log(id, "2026-12-09", 9000);
+    await log(id, "2026-12-10", 7000);
+    await updateGoal({ goalId: id, targetDirection: "under" });
+    expect(await entries(id)).toEqual({
+      "2026-12-09": false,
+      "2026-12-10": true,
+    });
+  });
+
+  it("counts every logged day once the target is cleared", async () => {
+    const id = await stepsGoal();
+    await log(id, "2026-12-09", 9000);
+    await log(id, "2026-12-10", 7000);
+    await updateGoal({ goalId: id, targetValue: null, targetDirection: null });
+    expect(await entries(id)).toEqual({
+      "2026-12-09": true,
+      "2026-12-10": true,
+    });
+    expect((await streak(id))?.currentStreak).toBe(2);
+  });
+
   it("leaves logs alone when only visibility changes", async () => {
     const id = await stepsGoal();
     await log(id, "2026-12-09", 9000);
@@ -159,6 +182,11 @@ describe("replaceGoal", () => {
     });
     expect(await entries(nextId)).toEqual({ "2026-12-10": false });
     expect((await streak(nextId))?.currentStreak).toBe(0);
+    expect(await streak(id)).toMatchObject({
+      currentStreak: 0,
+      longestStreak: 1,
+      lastCompletedDate: "2026-12-09",
+    });
   });
 
   it("shows the old and new goal as one history, each day judged by its own goal", async () => {

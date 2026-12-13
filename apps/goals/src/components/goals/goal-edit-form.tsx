@@ -46,7 +46,7 @@ type GoalChanges = {
   visibility: "private" | "public";
 };
 
-export function changesHowDaysCount(goal: GoalData, changes: GoalChanges) {
+export function needsHistoryChoice(goal: GoalData, changes: GoalChanges) {
   const target = goal.targetValue === null ? null : Number(goal.targetValue);
   return (
     target !== changes.targetValue ||
@@ -107,7 +107,7 @@ export function GoalEditForm({
         daysPerWeek: value.daysPerWeek,
         visibility: value.visibility,
       };
-      if (changesHowDaysCount(goal, changes)) setPending(changes);
+      if (needsHistoryChoice(goal, changes)) setPending(changes);
       else update.execute(changes);
     },
   });
@@ -117,7 +117,7 @@ export function GoalEditForm({
     return (
       <div className="space-y-3">
         <p className="text-sm">
-          This changes what counts as a hit. What should happen to the days
+          This changes how the goal is measured. What should happen to the days
           you&apos;ve already logged?
         </p>
         <Button
@@ -127,7 +127,7 @@ export function GoalEditForm({
         >
           <span>Update this goal</span>
           <span className="text-xs font-normal opacity-80">
-            Re-check every past day against the new target.
+            Measure every past day by the new settings.
           </span>
         </Button>
         <Button
@@ -138,7 +138,7 @@ export function GoalEditForm({
         >
           <span>Start a new goal</span>
           <span className="text-xs font-normal opacity-80">
-            Past days stay as logged. The new target starts today.
+            Past days stay as logged. The new settings start today.
           </span>
         </Button>
         <Button
