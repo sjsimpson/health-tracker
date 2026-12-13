@@ -86,7 +86,7 @@ export default async function MonthPage({
         eyebrow={`${perfect} perfect day${perfect === 1 ? "" : "s"}`}
         title={format(parseISO(`${month}-01`), "MMMM yyyy")}
         actions={
-          <>
+          <span className="flex gap-4">
             <MonthLink
               month={shiftMonth(month, -1)}
               label="Previous month"
@@ -101,7 +101,7 @@ export default async function MonthPage({
             >
               ›
             </MonthLink>
-          </>
+          </span>
         }
       />
       <Card className="gap-3 px-3 py-3 md:mx-[calc((100%-min(100vw-3rem,1000px))/2)] md:px-5">
