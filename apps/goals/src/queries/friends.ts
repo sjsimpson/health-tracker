@@ -93,20 +93,18 @@ export async function getFriendIds(userId: string): Promise<string[]> {
   );
 }
 
+export function friendshipBetween(a: string, b: string) {
+  return or(
+    and(eq(friendships.requesterId, a), eq(friendships.addresseeId, b)),
+    and(eq(friendships.requesterId, b), eq(friendships.addresseeId, a))
+  );
+}
+
 export async function areFriends(userId: string, otherId: string) {
   const row = await db.query.friendships.findFirst({
     where: and(
       eq(friendships.status, "accepted"),
-      or(
-        and(
-          eq(friendships.requesterId, userId),
-          eq(friendships.addresseeId, otherId)
-        ),
-        and(
-          eq(friendships.requesterId, otherId),
-          eq(friendships.addresseeId, userId)
-        )
-      )
+      friendshipBetween(userId, otherId)
     ),
   });
   return row !== undefined;
@@ -188,18 +186,10 @@ export async function getInviter(userId: string, inviterId: string) {
   });
   if (!inviter) return null;
   const existing = await db.query.friendships.findFirst({
-    where: or(
-      and(
-        eq(friendships.requesterId, userId),
-        eq(friendships.addresseeId, inviterId)
-      ),
-      and(
-        eq(friendships.requesterId, inviterId),
-        eq(friendships.addresseeId, userId)
-      )
-    ),
+    where: friendshipBetween(userId, inviterId),
     columns: { status: true },
   });
+  if (existing?.status === "rejected") return null;
   return {
     ...inviter,
     status: !existing

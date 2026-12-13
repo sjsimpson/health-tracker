@@ -15,6 +15,11 @@ describe("safeNextPath", () => {
       "//evil.test",
       "/\\evil.test",
       "javascript:alert(1)",
+      "/\t/evil.test",
+      "/\n/evil.test",
+      "/\r/evil.test",
+      "/ /evil.test",
+      "/\\/evil.test",
     ]) {
       expect(safeNextPath(bad)).toBe("/dashboard");
     }

@@ -149,4 +149,10 @@ describe("getInviter", () => {
     q.friendships.findFirst.mockResolvedValue({ status: "accepted" } as never);
     expect((await getInviter("me", "alex"))?.status).toBe("friends");
   });
+
+  it("shows no invite once a request between you was declined", async () => {
+    q.user.findFirst.mockResolvedValue({ id: "alex", name: "Alex" } as never);
+    q.friendships.findFirst.mockResolvedValue({ status: "rejected" } as never);
+    expect(await getInviter("me", "alex")).toBeNull();
+  });
 });

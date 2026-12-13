@@ -3,9 +3,10 @@ import { useSyncExternalStore } from "react";
 const fallback = "/dashboard";
 
 export function safeNextPath(value: string | null | undefined) {
-  if (!value || !value.startsWith("/") || /^\/[/\\]/.test(value)) {
-    return fallback;
-  }
+  if (!value || !value.startsWith("/")) return fallback;
+  const base = "http://same.invalid";
+  const url = new URL(value, base);
+  if (url.origin !== base || /[\s\\]/.test(value)) return fallback;
   return value;
 }
 
