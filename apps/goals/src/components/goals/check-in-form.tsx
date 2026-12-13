@@ -30,31 +30,9 @@ export function CheckInToggle({
   return (
     <Checkbox
       checked={optimisticState.checked}
-      onCheckedChange={() => execute({ goalId, date })}
+      onCheckedChange={(checked) => execute({ goalId, date, checked })}
       aria-label={optimisticState.checked ? "Uncheck goal" : "Check off goal"}
     />
-  );
-}
-
-export function CheckInButton({
-  goalId,
-  date,
-  isChecked,
-}: {
-  goalId: string;
-  date: string;
-  isChecked: boolean;
-}) {
-  const { execute, optimisticState } = useOptimisticCheckIn(isChecked);
-
-  return (
-    <Button
-      size="xs"
-      variant={optimisticState.checked ? "outline" : "default"}
-      onClick={() => execute({ goalId, date })}
-    >
-      {optimisticState.checked ? "Undo" : "Done"}
-    </Button>
   );
 }
 

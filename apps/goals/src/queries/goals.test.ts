@@ -229,9 +229,35 @@ describe("getGoalChartData", () => {
 
 describe("getCalendarData", () => {
   const goalsList = [
-    { id: "g1", type: "Gym", createdAt: new Date("2026-11-30T12:00:00Z") },
-    { id: "g2", type: "Steps", createdAt: new Date("2026-12-02T03:00:00Z") },
+    {
+      id: "g1",
+      type: "Gym",
+      isActive: true,
+      createdAt: new Date("2026-11-30T12:00:00Z"),
+    },
+    {
+      id: "g2",
+      type: "Steps",
+      isActive: true,
+      createdAt: new Date("2026-12-02T03:00:00Z"),
+    },
   ];
+
+  it("stops counting an archived goal after the day it was archived", async () => {
+    findGoals.mockResolvedValue([
+      goalsList[0],
+      {
+        ...goalsList[1],
+        createdAt: new Date("2026-11-01T12:00:00Z"),
+        isActive: false,
+        updatedAt: new Date("2026-12-02T12:00:00Z"),
+      },
+    ] as never);
+    entries([]);
+    const data = await getCalendarData("u1", "2026-12-02", "2026-12-03", "UTC");
+    expect(data.get("2026-12-02")?.totalGoals).toBe(2);
+    expect(data.get("2026-12-03")?.totalGoals).toBe(1);
+  });
 
   it("skips days before any goal existed", async () => {
     findGoals.mockResolvedValue(goalsList as never);

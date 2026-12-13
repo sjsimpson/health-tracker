@@ -135,6 +135,7 @@ export const checkIn = authedAction
         eq(goalEntries.date, parsedInput.date)
       ),
     });
+    const wantChecked = parsedInput.checked ?? !existing;
 
     if (isNumeric) {
       // Numeric mode: upsert with value
@@ -165,18 +166,15 @@ export const checkIn = authedAction
             completed: numericCompleted,
           },
         });
-    } else {
-      // Check-off mode: toggle insert/delete
-      if (existing) {
-        await db.delete(goalEntries).where(eq(goalEntries.id, existing.id));
-      } else {
-        await db.insert(goalEntries).values({
-          goalId: parsedInput.goalId,
-          userId: ctx.userId,
-          completed: true,
-          date: parsedInput.date,
-        });
-      }
+    } else if (wantChecked && !existing) {
+      await db.insert(goalEntries).values({
+        goalId: parsedInput.goalId,
+        userId: ctx.userId,
+        completed: true,
+        date: parsedInput.date,
+      });
+    } else if (!wantChecked && existing) {
+      await db.delete(goalEntries).where(eq(goalEntries.id, existing.id));
     }
 
     // Update streak cache
@@ -194,7 +192,7 @@ export const checkIn = authedAction
           Number(goal.targetValue),
           goal.targetDirection
         )
-      : !existing;
+      : wantChecked;
 
     await db
       .insert(goalStreaks)
@@ -217,7 +215,7 @@ export const checkIn = authedAction
     revalidatePath("/goals");
     revalidatePath("/dashboard");
 
-    return { checked: isNumeric ? true : !existing };
+    return { checked: isNumeric ? true : wantChecked };
   });
 
 export const undoCheckIn = authedAction

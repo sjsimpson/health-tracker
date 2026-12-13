@@ -7,6 +7,7 @@ import {
   format,
   parseISO,
   startOfMonth,
+  subDays,
   subMonths,
 } from "date-fns";
 
@@ -18,28 +19,34 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
-import { ItemGroup } from "@repo/ui/components/item";
 import { PageHeader } from "@repo/ui/components/page-header";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
 import { formatDateLine } from "@/lib/dates";
+import { dailyLine, perfectDayStreak } from "@/lib/today";
 import { getFriendsDayProgress } from "@/queries/friends";
-import { getCalendarData, getUserGoalsWithTodayStatus } from "@/queries/goals";
+import {
+  getCalendarData,
+  getUserGoalsWithTodayStatus,
+  getWeekBounds,
+} from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { FriendProgressCard } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
 import { GoalCalendar } from "@/components/goals/goal-calendar";
-import { GoalItem } from "@/components/goals/goal-item";
+import { TodayCard } from "@/components/today/today-card";
+import { WeekCard } from "@/components/today/week-card";
 
-async function GoalsSection({
+async function TodaySection({
   userId,
   today,
+  timeZone,
 }: {
   userId: string;
   today: string;
+  timeZone: string;
 }) {
   const goals = await getUserGoalsWithTodayStatus(userId, today);
-  const checkedCount = goals.filter((g) => g.isCheckedToday).length;
 
   if (goals.length === 0) {
     return (
@@ -54,16 +61,45 @@ async function GoalsSection({
     );
   }
 
+  const recent = await getCalendarData(
+    userId,
+    format(subDays(parseISO(today), 120), "yyyy-MM-dd"),
+    today,
+    timeZone
+  );
+  const allCompletedByDate = new Map(
+    [...recent.values()].map((day) => [day.date, day.allCompleted])
+  );
+  const perfectStreak = perfectDayStreak(allCompletedByDate, today);
+  const done = goals.filter((g) => g.isCheckedToday).length;
+
   return (
     <>
-      <p className="text-muted-foreground -mt-4">
-        {checkedCount} of {goals.length} goals checked off today
+      <TodayCard
+        today={today}
+        perfectStreak={perfectStreak}
+        goals={goals.map((g) => ({
+          id: g.id,
+          type: g.type,
+          targetValue: g.targetValue,
+          targetDirection: g.targetDirection,
+          unit: g.unit,
+          daysPerWeek: g.daysPerWeek,
+          todayValue:
+            g.todayEntry?.value != null ? Number(g.todayEntry.value) : null,
+          isCheckedToday: g.isCheckedToday,
+          weekCompletedDays: g.weekCompletedDays,
+        }))}
+      />
+      <WeekCard
+        goals={goals}
+        weekStart={getWeekBounds(today).start}
+        today={today}
+      />
+      <p className="text-muted-foreground px-1 text-sm italic">
+        <span className="text-sun not-italic">— </span>
+        {dailyLine({ done, total: goals.length, perfectStreak, today })}
       </p>
-      <ItemGroup className="flex-1">
-        {goals.map((goal) => (
-          <GoalItem key={goal.id} goal={goal} today={today} />
-        ))}
-      </ItemGroup>
     </>
   );
 }
@@ -164,7 +200,11 @@ export default async function DashboardPage() {
               </div>
             }
           >
-            <GoalsSection userId={userId} today={todayStr} />
+            <TodaySection
+              userId={userId}
+              today={todayStr}
+              timeZone={profile!.timezone}
+            />
           </Suspense>
         </div>
 
