@@ -2,15 +2,10 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { format, parseISO } from "date-fns";
 
 import { auth } from "@repo/auth";
-import { Badge } from "@repo/ui/components/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
+import { Card } from "@repo/ui/components/card";
 import {
   Collapsible,
   CollapsibleContent,
@@ -26,11 +21,14 @@ import {
   TableRow,
 } from "@repo/ui/components/table";
 
+import { goalColor } from "@/lib/goal-colors";
+import { hitRate, targetLabel } from "@/lib/goal-stats";
+import { toMonthGoal } from "@/lib/month";
 import {
+  getAllGoalEntries,
   getGoalById,
   getGoalChartData,
-  getGoalEntries,
-  getWeekEntries,
+  getWeekBounds,
 } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import {
@@ -38,10 +36,42 @@ import {
   NumericCheckIn,
 } from "@/components/goals/check-in-form";
 import { DayRollover } from "@/components/goals/day-rollover";
+import { TargetChart, WeeklyHitsChart } from "@/components/goals/goal-charts";
 import { GoalEditDialog } from "@/components/goals/goal-edit-dialog";
-import { GoalProgressChart } from "@/components/goals/goal-weekly-chart";
-import { StreakBadge } from "@/components/goals/streak-badge";
+import { GoalMonthCalendar } from "@/components/goals/goal-month-calendar";
 import { BackLink } from "@/components/layout/back-link";
+
+function Tile({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-rule bg-card rounded-md border-[1.5px] p-2">
+      <p className="label-mono text-ink-3 text-[9.5px]">{label}</p>
+      <b className="title-wide mt-1 block text-[22px] normal-case">
+        {children}
+      </b>
+    </div>
+  );
+}
+
+function SectionCard({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card className="gap-2 px-3 py-2.5">
+      <p className="label-mono text-ink-3 text-[9.5px]">{label}</p>
+      {children}
+    </Card>
+  );
+}
 
 export default async function GoalDetailPage({
   params,
@@ -50,9 +80,11 @@ export default async function GoalDetailPage({
 }) {
   const { goalId } = await params;
   const session = await auth.api.getSession({ headers: await headers() });
-  const [goal, today] = await Promise.all([
-    getGoalById(goalId, session!.user.id),
-    getUserToday(session!.user.id),
+  const userId = session!.user.id;
+  const [goal, today, profile] = await Promise.all([
+    getGoalById(goalId, userId),
+    getUserToday(userId),
+    getProfile(userId),
   ]);
 
   if (!goal) {
@@ -60,56 +92,78 @@ export default async function GoalDetailPage({
   }
 
   const isNumeric = goal.targetValue !== null;
+  const target = Number(goal.targetValue);
+  const color = goalColor(goal.type);
+  const monthGoal = toMonthGoal(goal, profile?.timezone);
 
-  const [entries, weekEntries, chartData] = await Promise.all([
-    getGoalEntries(goalId, 30),
-    getWeekEntries(session!.user.id, today),
+  const [entries, chartData] = await Promise.all([
+    getAllGoalEntries(goalId),
     getGoalChartData(
       goalId,
       today,
       goal.daysPerWeek,
-      goal.targetValue ? Number(goal.targetValue) : null
+      isNumeric ? target : null
     ),
   ]);
 
+  const byDate = Object.fromEntries(entries.map((e) => [e.date, e.completed]));
   const todayEntry = entries.find((e) => e.date === today);
-  const isCheckedToday = isNumeric
-    ? todayEntry !== undefined &&
-      todayEntry.value !== null &&
-      Number(todayEntry.value) >= Number(goal.targetValue)
-    : todayEntry !== undefined;
-  const weekCount = weekEntries.filter((e) => e.goalId === goalId).length;
-  const weekRemaining = Math.max(0, goal.daysPerWeek - weekCount);
-
-  const profile = await getProfile(session!.user.id);
+  const weekStart = getWeekBounds(today).start;
+  const weekHits = entries.filter(
+    (e) => e.completed && e.date >= weekStart && e.date <= today
+  ).length;
+  const rate = hitRate({
+    completedDates: entries.filter((e) => e.completed).map((e) => e.date),
+    daysPerWeek: goal.daysPerWeek,
+    createdOn: monthGoal.createdOn,
+    today,
+  });
+  const streak = goal.streak?.currentStreak ?? 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <DayRollover timeZone={profile!.timezone} />
       <PageHeader
         back={<BackLink href="/goals" label="Goals" />}
-        title={goal.type}
-        actions={<GoalEditDialog goal={goal} />}
+        eyebrow={`${targetLabel(goal)} · ${goal.visibility}${
+          monthGoal.archivedOn
+            ? ` · archived ${format(parseISO(monthGoal.archivedOn), "MMM d")}`
+            : ""
+        }`}
+        title={<span style={{ color }}>{goal.type}</span>}
+        actions={goal.isActive ? <GoalEditDialog goal={goal} /> : undefined}
       />
-      <div className="flex items-center gap-2">
-        <StreakBadge streak={goal.streak?.currentStreak ?? 0} />
-        <Badge variant="outline">{goal.visibility}</Badge>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Tile label="Week">
+          {weekHits}/{goal.daysPerWeek}
+        </Tile>
+        <Tile label="Streak">
+          {streak}
+          <small className="text-ink-3 font-mono text-[10px] font-medium">
+            {" "}
+            d
+          </small>
+        </Tile>
+        <Tile label="Hit rate">
+          {Math.round(rate * 100)}
+          <small className="text-ink-3 font-mono text-[10px] font-medium">
+            %
+          </small>
+        </Tile>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Today</CardTitle>
-        </CardHeader>
-        <CardContent>
+      {goal.isActive && (
+        <SectionCard label="Today">
           <div className="flex items-center gap-3">
             {isNumeric ? (
               <NumericCheckIn
                 goalId={goal.id}
                 date={today}
                 unit={goal.unit ?? ""}
-                targetValue={Number(goal.targetValue)}
+                targetValue={target}
                 currentValue={
-                  todayEntry?.value !== null && todayEntry?.value !== undefined
+                  todayEntry?.value != null
                     ? Number(todayEntry.value)
                     : undefined
                 }
@@ -119,109 +173,99 @@ export default async function GoalDetailPage({
                 <CheckInToggle
                   goalId={goal.id}
                   date={today}
-                  isChecked={isCheckedToday}
+                  isChecked={todayEntry?.completed === true}
                 />
-                <div>
-                  <p className="text-sm font-medium">
-                    {isCheckedToday ? "Checked off!" : "Not yet today"}
-                  </p>
-                </div>
+                <p className="text-sm font-medium">
+                  {todayEntry?.completed ? "Checked off" : "Not yet today"}
+                </p>
               </>
             )}
           </div>
-          <p className="text-muted-foreground mt-2 text-xs">
-            {weekCount} / {goal.daysPerWeek} days this week
-            {weekRemaining > 0
-              ? ` — ${weekRemaining} more to go`
-              : " — week complete!"}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Weekly Progress</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <GoalProgressChart data={chartData} daysPerWeek={goal.daysPerWeek} />
-        </CardContent>
-      </Card>
-
-      {goal.streak && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Streaks</CardTitle>
-          </CardHeader>
-          <CardContent className="flex gap-8">
-            <div>
-              <p className="text-2xl font-semibold">
-                {goal.streak.currentStreak}
-              </p>
-              <p className="text-muted-foreground text-sm">Current</p>
-            </div>
-            <div>
-              <p className="text-2xl font-semibold">
-                {goal.streak.longestStreak}
-              </p>
-              <p className="text-muted-foreground text-sm">Longest</p>
-            </div>
-          </CardContent>
-        </Card>
+        </SectionCard>
       )}
 
+      <Card className="gap-2 px-3 py-3">
+        <GoalMonthCalendar
+          goal={monthGoal}
+          entries={byDate}
+          today={today}
+          color={color}
+        />
+      </Card>
+
+      {isNumeric && (
+        <SectionCard label="Last 12 weeks vs target">
+          <TargetChart
+            days={chartData.days}
+            target={target}
+            direction={goal.targetDirection}
+            unit={goal.unit}
+            color={color}
+          />
+        </SectionCard>
+      )}
+
+      <SectionCard label="Days hit per week">
+        <WeeklyHitsChart
+          weeks={chartData.weeks}
+          daysPerWeek={goal.daysPerWeek}
+          color={color}
+        />
+      </SectionCard>
+
       <Collapsible defaultOpen={false}>
-        <Card>
-          <CardHeader>
-            <CollapsibleTrigger className="flex w-full items-center justify-between">
-              <CardTitle className="text-base">History</CardTitle>
-              <CaretDown
-                size={16}
-                className="text-muted-foreground transition-transform data-[panel-open]:rotate-180"
-              />
-            </CollapsibleTrigger>
-          </CardHeader>
+        <Card className="gap-0 px-3 py-2.5">
+          <CollapsibleTrigger className="label-mono text-ink-3 flex w-full items-center justify-between text-[9.5px]">
+            History
+            <CaretDown
+              size={14}
+              className="transition-transform data-[panel-open]:rotate-180"
+            />
+          </CollapsibleTrigger>
           <CollapsibleContent>
-            <CardContent>
-              {entries.length === 0 ? (
-                <p className="text-muted-foreground text-sm">No entries yet.</p>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">
-                        {isNumeric ? "Value" : "Status"}
-                      </TableHead>
+            {entries.length === 0 ? (
+              <p className="text-muted-foreground pt-2 text-sm">
+                Nothing logged yet. The page is all yours.
+              </p>
+            ) : (
+              <Table className="mt-2">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead className="text-right">
+                      {isNumeric ? "Value" : "Status"}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {entries.slice(0, 60).map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell className="text-muted-foreground font-mono">
+                        {entry.date}
+                      </TableCell>
+                      <TableCell
+                        className="text-right font-mono"
+                        style={entry.completed ? { color } : undefined}
+                      >
+                        {isNumeric
+                          ? `${Number(entry.value).toLocaleString("en-US")} ${goal.unit ?? ""}`
+                          : "Done"}
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {entries.map((entry) => {
-                      const completed = isNumeric
-                        ? entry.value !== null &&
-                          Number(entry.value) >= Number(goal.targetValue)
-                        : true;
-                      return (
-                        <TableRow key={entry.id}>
-                          <TableCell className="text-muted-foreground">
-                            {entry.date}
-                          </TableCell>
-                          <TableCell
-                            className={`text-right ${completed ? "font-medium text-green-600" : ""}`}
-                          >
-                            {isNumeric
-                              ? `${entry.value} ${goal.unit ?? ""}`
-                              : "Completed"}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CollapsibleContent>
         </Card>
       </Collapsible>
+
+      <p className="text-muted-foreground px-1 text-sm italic">
+        <span className="text-sun not-italic">— </span>
+        {streak > 2
+          ? `${streak} days in a row. The page is filling up.`
+          : "Nothing fancy. Just check the box tomorrow."}
+      </p>
     </div>
   );
 }

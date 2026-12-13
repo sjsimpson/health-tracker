@@ -101,10 +101,7 @@ export async function getFriendsDayProgress(
 
   // Get all active visible goals for friends
   const friendGoals = await db.query.goals.findMany({
-    where: and(
-      eq(goals.isActive, true),
-      eq(goals.visibility, "public")
-    ),
+    where: and(eq(goals.isActive, true), eq(goals.visibility, "public")),
   });
 
   // Filter to only friends' goals

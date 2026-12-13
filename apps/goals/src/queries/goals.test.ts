@@ -199,6 +199,22 @@ describe("getGoalChartData", () => {
     expect(dec2).toMatchObject({ completed: true, weekMetGoal: true });
   });
 
+  it("doesn't count a logged value that missed the target as a hit", async () => {
+    entries([
+      { date: "2026-12-01", value: "4000", completed: false },
+      { date: "2026-12-02", value: "9000", completed: true },
+    ]);
+    const data = await getGoalChartData("g1", "2026-12-03", 2, 8000, 1);
+    expect(data.weeks.find((w) => w.weekStart === "2026-11-30")).toMatchObject({
+      daysCompleted: 1,
+      metGoal: false,
+    });
+    expect(data.days.find((d) => d.date === "2026-12-01")).toMatchObject({
+      value: 4000,
+      completed: false,
+    });
+  });
+
   it("carries numeric values and the target onto days", async () => {
     entries([{ date: "2026-12-03", value: "7500" }]);
     const data = await getGoalChartData("g1", "2026-12-03", 3, 8000, 1);

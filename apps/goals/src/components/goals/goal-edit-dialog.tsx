@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 
-import { PencilSimple } from "@phosphor-icons/react";
-
 import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
@@ -30,13 +28,7 @@ export function GoalEditDialog({ goal }: { goal: GoalData }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button size="icon-sm" variant="ghost">
-            <PencilSimple />
-          </Button>
-        }
-      />
+      <DialogTrigger render={<Button variant="header">Edit</Button>} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit {goal.type}</DialogTitle>
