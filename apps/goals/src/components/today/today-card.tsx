@@ -19,7 +19,7 @@ import { Input } from "@repo/ui/components/input";
 import { cn } from "@repo/ui/lib/utils";
 
 import { goalColor } from "@/lib/goal-colors";
-import { streakMilestone } from "@/lib/milestones";
+import { isStreakMilestone } from "@/lib/milestones";
 import { checkIn, undoCheckIn } from "@/actions/goals";
 
 import { MilestoneStamp, type Stamp } from "./milestone-stamp";
@@ -78,9 +78,17 @@ export function TodayCard({
     result: Awaited<ReturnType<typeof checkIn>>
   ) {
     const data = result?.data;
-    if (!data?.completed) return;
-    const days = streakMilestone(data.currentStreak);
-    if (days) setStamp({ days, goal: goal.type, color: goalColor(goal.type) });
+    if (!data?.completed || !isStreakMilestone(data.currentStreak)) return;
+    setStamp({
+      goalId: goal.id,
+      days: data.currentStreak,
+      goal: goal.type,
+      color: goalColor(goal.type),
+    });
+  }
+
+  function dropStamp(goal: TodayGoal) {
+    setStamp((s) => (s?.goalId === goal.id ? null : s));
   }
 
   const done = goals.filter((g) => status[g.id]?.done).length;
@@ -126,7 +134,10 @@ export function TodayCard({
         : done + 1 === total
           ? "Perfect day. Every box checked."
           : `${goal.type} checked.`,
-      () => setChecked(goal, !next)
+      () => {
+        dropStamp(goal);
+        setChecked(goal, !next);
+      }
     );
     setChecked(goal, next, toastId);
   }
@@ -170,6 +181,7 @@ export function TodayCard({
     value: number | null
   ) {
     if (latest.current[goal.id]?.value !== expected) return;
+    dropStamp(goal);
     if (value === null) clearValue(goal);
     else saveValue(goal, value);
   }
