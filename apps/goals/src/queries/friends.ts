@@ -1,4 +1,4 @@
-import { and, eq, inArray, like, ne, or } from "drizzle-orm";
+import { and, eq, inArray, like, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@repo/db";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@repo/db/schema";
 
 import { todayInTimeZone } from "@/lib/dates";
+import { liveStreak } from "@/lib/goal-stats";
 
 export async function getFriends(userId: string) {
   const rows = await db.query.friendships.findMany({
@@ -59,13 +60,18 @@ export async function getSentRequests(userId: string) {
 }
 
 export async function searchUsers(query: string, currentUserId: string) {
+  const term = query.trim();
+  const namePattern = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
   return db
     .select({ id: user.id, name: user.name, image: user.image })
     .from(user)
     .where(
       and(
         ne(user.id, currentUserId),
-        or(like(user.name, `%${query}%`), like(user.email, `%${query}%`))
+        or(
+          like(user.name, namePattern),
+          eq(sql`lower(${user.email})`, term.toLowerCase())
+        )
       )
     )
     .limit(20);
@@ -168,7 +174,7 @@ export async function getFriendsDayProgress(
           id: g.id,
           type: g.type,
           checkedToday: doneToday.has(g.id),
-          streak: g.streak?.currentStreak ?? 0,
+          streak: liveStreak(g.streak, friendToday.get(f.friend.id)!),
         })),
     }))
     .filter((f) => f.goals.length > 0);

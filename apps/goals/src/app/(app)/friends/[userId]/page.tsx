@@ -24,7 +24,7 @@ import { PageHeader } from "@repo/ui/components/page-header";
 
 import { todayInTimeZone } from "@/lib/dates";
 import { goalColor } from "@/lib/goal-colors";
-import { targetLabel } from "@/lib/goal-stats";
+import { liveStreak, targetLabel } from "@/lib/goal-stats";
 import { weightTrend } from "@/lib/weight-trend";
 import { areFriends } from "@/queries/friends";
 import { getWeekBounds } from "@/queries/goals";
@@ -154,7 +154,7 @@ export default async function FriendProfilePage({
                     </b>{" "}
                     this week ·{" "}
                     <b className="text-foreground">
-                      {goal.streak?.currentStreak ?? 0}d
+                      {liveStreak(goal.streak, today)}d
                     </b>{" "}
                     streak
                   </span>

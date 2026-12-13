@@ -47,13 +47,34 @@ beforeEach(() => {
 });
 
 describe("getFriendsDayProgress", () => {
+  it("shows a friend's lapsed streak as 0, judged by their own today", async () => {
+    q.goals.findMany.mockResolvedValue([
+      {
+        id: "a-gym",
+        userId: "alex",
+        type: "Gym",
+        streak: { currentStreak: 4, lastCompletedDate: "2026-12-01" },
+      },
+      {
+        id: "s-read",
+        userId: "sam",
+        type: "Reading",
+        streak: { currentStreak: 9, lastCompletedDate: "2026-12-03" },
+      },
+    ] as never);
+    q.goalEntries.findMany.mockResolvedValue([]);
+    const progress = await getFriendsDayProgress("me");
+    const streaks = progress.flatMap((f) => f.goals.map((g) => g.streak));
+    expect(streaks).toEqual([0, 9]);
+  });
+
   it("uses each friend's own today and counts only completed entries", async () => {
     q.goals.findMany.mockResolvedValue([
       {
         id: "a-gym",
         userId: "alex",
         type: "Gym",
-        streak: { currentStreak: 4 },
+        streak: { currentStreak: 4, lastCompletedDate: "2026-12-03" },
       },
       { id: "a-steps", userId: "alex", type: "Steps", streak: null },
       { id: "s-read", userId: "sam", type: "Reading", streak: null },
