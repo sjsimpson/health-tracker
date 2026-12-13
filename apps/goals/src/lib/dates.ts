@@ -1,3 +1,5 @@
+import { format, getISOWeek, parseISO } from "date-fns";
+
 type Result<T> = { ok: true; value: T } | { ok: false };
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -27,4 +29,9 @@ export function todayInTimeZone(
   return formatter.ok
     ? formatter.value.format(now)
     : todayInTimeZone("UTC", now);
+}
+
+export function formatDateLine(date: string): string {
+  const day = parseISO(date);
+  return `${format(day, "EEE dd MMM")} · WK ${getISOWeek(day)}`.toUpperCase();
 }

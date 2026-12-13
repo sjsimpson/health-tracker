@@ -1,9 +1,18 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 
 import { auth } from "@repo/auth";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import { PageHeader } from "@repo/ui/components/page-header";
+
 import { getProfile } from "@/queries/profile";
+import { SignOutButton } from "@/components/layout/sign-out-button";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default async function ProfilePage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -11,7 +20,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <h1 className="text-2xl font-bold">Profile</h1>
+      <PageHeader title="You" actions={<SignOutButton />} />
       {!profile && (
         <p className="text-muted-foreground">
           Save your profile first. Your timezone decides which day your
@@ -28,6 +37,17 @@ export default async function ProfilePage() {
             profile={profile ?? null}
             userName={session!.user.name}
           />
+        </CardContent>
+      </Card>
+
+      <Card size="sm">
+        <CardContent className="divide-border flex flex-col divide-y">
+          <Link href="/weight" className="py-2.5 text-sm font-semibold">
+            Weight
+          </Link>
+          <Link href="/settings" className="py-2.5 text-sm font-semibold">
+            Settings
+          </Link>
         </CardContent>
       </Card>
     </div>

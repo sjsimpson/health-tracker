@@ -13,9 +13,17 @@ import {
   userProfiles,
   weightEntries,
 } from "@repo/db/schema";
-import { getUserToday } from "@/queries/profile";
 import { Badge } from "@repo/ui/components/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import { PageHeader } from "@repo/ui/components/page-header";
+
+import { getUserToday } from "@/queries/profile";
+import { BackLink } from "@/components/layout/back-link";
 
 export default async function FriendProfilePage({
   params,
@@ -80,10 +88,11 @@ export default async function FriendProfilePage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{friend.name}</h1>
-        <p className="text-muted-foreground">{friend.email}</p>
-      </div>
+      <PageHeader
+        back={<BackLink href="/friends" label="Friends" />}
+        eyebrow={friend.email}
+        title={friend.name}
+      />
 
       {latestWeight && (
         <Card>
