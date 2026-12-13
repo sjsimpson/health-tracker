@@ -32,7 +32,7 @@ Vercel: one project per app, root directory `apps/goals` or `apps/health`.
 
 ## QA stack
 
-A throwaway copy of the app per worktree (own Postgres, seeded test users, random ports), for agents and parallel QA:
+A throwaway copy of Goals and Health per worktree (own Postgres, seeded test users, random ports), for agents and parallel QA:
 
 ```bash
 scripts/qa-stack up     # prints the app URL when healthy
@@ -40,4 +40,4 @@ scripts/qa-stack sql -e 'select email from "user"'
 scripts/qa-stack down   # drops the database and containers
 ```
 
-Settings in `scripts/qa-stack.conf`. It reads the root `.env.local` (the worktree's, else the main checkout's) and overrides the database, auth URL and Google keys.
+Settings in `scripts/qa-stack.conf`. It reads the root `.env.local` (the worktree's, else the main checkout's) and overrides the database, auth URLs and Google keys.
