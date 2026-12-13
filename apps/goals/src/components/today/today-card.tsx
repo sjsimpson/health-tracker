@@ -310,7 +310,10 @@ export function TodayCard({
                     )}
                   />
                 </button>
-                <Link href={`/goals/${goal.id}`} className="min-w-0">
+                <Link
+                  href={`/goals/${goal.id}`}
+                  className="touch-target relative min-w-0"
+                >
                   <span
                     className={cn(
                       "flex items-center gap-1.5 text-sm leading-tight font-semibold",

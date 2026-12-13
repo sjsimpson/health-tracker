@@ -115,7 +115,7 @@ export function GoalForm() {
                         );
                       }}
                     >
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger aria-label="Goal" className="w-full">
                         <SelectValue placeholder="Select a goal" />
                       </SelectTrigger>
                       <SelectContent>
@@ -186,7 +186,7 @@ export function GoalForm() {
                                       )
                                     }
                                   >
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger aria-label="Direction" className="w-full">
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -251,7 +251,7 @@ export function GoalForm() {
                                         required
                                         disabled={availableUnits.length <= 1}
                                       >
-                                        <SelectTrigger className="w-full">
+                                        <SelectTrigger aria-label="Unit" className="w-full">
                                           <SelectValue placeholder="Select" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -287,7 +287,7 @@ export function GoalForm() {
                     {field.state.value !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <Slider
+                <Slider aria-label="Days per week"
                   min={1}
                   max={7}
                   step={1}
@@ -313,7 +313,7 @@ export function GoalForm() {
                     v && field.handleChange(v as "private" | "public")
                   }
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger aria-label="Visibility" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

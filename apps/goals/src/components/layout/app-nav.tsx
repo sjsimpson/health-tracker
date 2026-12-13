@@ -64,7 +64,7 @@ export function AppNav() {
             href={tab.href}
             aria-current={active === tab.href ? "page" : undefined}
             className={cn(
-              "text-ink-3 flex flex-col items-center gap-0.5 text-[10px] font-semibold",
+              "text-ink-3 touch-target relative flex flex-col items-center gap-0.5 text-[10px] font-semibold",
               active === tab.href && "text-foreground [&_svg]:text-sun"
             )}
           >
