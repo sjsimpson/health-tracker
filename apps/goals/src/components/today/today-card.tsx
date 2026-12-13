@@ -88,15 +88,23 @@ export function TodayCard({
     );
   }
 
-  function logValue(goal: TodayGoal, value: number) {
-    const target = Number(goal.targetValue);
-    const nowDone = isCompleted(value, target, goal.targetDirection);
-    setAdding(null);
+  function saveValue(goal: TodayGoal, value: number) {
+    const nowDone = isCompleted(
+      value,
+      Number(goal.targetValue),
+      goal.targetDirection
+    );
     startTransition(async () => {
       setStatus({ id: goal.id, done: nowDone, value });
       const result = await checkIn({ goalId: goal.id, date: today, value });
       if (!result?.data) failed(goal);
     });
+    return nowDone;
+  }
+
+  function logValue(goal: TodayGoal, value: number) {
+    setAdding(null);
+    const nowDone = saveValue(goal, value);
     announce(
       !nowDone
         ? `${goal.type} logged.`
@@ -113,6 +121,13 @@ export function TodayCard({
       const result = await undoCheckIn({ goalId: goal.id, date: today });
       if (!result?.data) failed(goal);
     });
+  }
+
+  function clear(goal: TodayGoal) {
+    const previous = status[goal.id].value;
+    clearValue(goal);
+    if (previous !== null)
+      announce(`${goal.type} cleared.`, () => saveValue(goal, previous));
   }
 
   const ringOffset = total ? 100.5 * (1 - done / total) : 100.5;
@@ -189,7 +204,7 @@ export function TodayCard({
                   onClick={() =>
                     isNumeric
                       ? s.value !== null
-                        ? clearValue(goal)
+                        ? clear(goal)
                         : setAdding(adding === goal.id ? null : goal.id)
                       : toggle(goal)
                   }
