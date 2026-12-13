@@ -24,8 +24,7 @@ const tabs = [
   },
 ];
 
-function useActiveTab() {
-  const pathname = usePathname();
+export function activeTabHref(pathname: string) {
   return tabs.find((tab) =>
     [tab.href, ...(tab.also ?? [])].some(
       (href) => pathname === href || pathname.startsWith(`${href}/`)
@@ -34,7 +33,7 @@ function useActiveTab() {
 }
 
 export function AppNav() {
-  const active = useActiveTab();
+  const active = activeTabHref(usePathname());
 
   return (
     <>

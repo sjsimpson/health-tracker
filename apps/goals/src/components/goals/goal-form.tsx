@@ -18,7 +18,7 @@ import {
 
 import { createGoal } from "@/actions/goals";
 import { Button } from "@repo/ui/components/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/components/card";
+import { Card, CardContent } from "@repo/ui/components/card";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
@@ -72,9 +72,6 @@ export function GoalForm() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>New Goal</CardTitle>
-      </CardHeader>
       <CardContent>
         <form
           onSubmit={(e) => {
