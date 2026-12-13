@@ -20,6 +20,8 @@ const axisTick = {
   fill: "var(--ink-3)",
 };
 
+const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
+
 export function TargetChart({
   days,
   target,
@@ -39,6 +41,13 @@ export function TargetChart({
     met: d.completed,
   }));
   const max = Math.max(target * 1.2, ...data.map((d) => d.value ?? 0));
+  if (data.every((d) => d.value === null)) {
+    return (
+      <p className="text-muted-foreground py-10 text-center text-sm">
+        Nothing logged yet. Bars show up here once you log a value.
+      </p>
+    );
+  }
 
   return (
     <ResponsiveContainer width="100%" height={180}>
@@ -48,7 +57,8 @@ export function TargetChart({
           tick={axisTick}
           tickLine={false}
           axisLine={{ stroke: "var(--border)" }}
-          interval={6}
+          interval="preserveStartEnd"
+          minTickGap={24}
           tickFormatter={(d: string) => format(parseISO(d), "M/d")}
         />
         <YAxis
@@ -57,7 +67,7 @@ export function TargetChart({
           tickLine={false}
           axisLine={false}
           width={48}
-          tickFormatter={(v: number) => v.toLocaleString("en-US")}
+          tickFormatter={(v: number) => compact.format(v)}
         />
         <Tooltip
           cursor={{ fill: "var(--muted)" }}

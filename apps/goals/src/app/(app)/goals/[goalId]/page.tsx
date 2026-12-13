@@ -22,7 +22,7 @@ import {
 } from "@repo/ui/components/table";
 
 import { goalColor } from "@/lib/goal-colors";
-import { hitRate, targetLabel } from "@/lib/goal-stats";
+import { hitRate, liveStreak, targetLabel } from "@/lib/goal-stats";
 import { toMonthGoal } from "@/lib/month";
 import {
   getAllGoalEntries,
@@ -118,7 +118,7 @@ export default async function GoalDetailPage({
     createdOn: monthGoal.createdOn,
     today,
   });
-  const streak = goal.streak?.currentStreak ?? 0;
+  const streak = liveStreak(goal.streak, today);
 
   return (
     <div className="space-y-4">

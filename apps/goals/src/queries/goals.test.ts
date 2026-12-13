@@ -170,12 +170,25 @@ describe("calculateCurrentStreak", () => {
 });
 
 describe("getGoalChartData", () => {
-  it("returns one day per day across whole weeks ending today", async () => {
+  it("starts on a Monday so the oldest week is whole", async () => {
     entries([]);
     const data = await getGoalChartData("g1", "2026-12-03", 3, null, 2);
-    expect(data.days).toHaveLength(14);
+    expect(data.days[0].date).toBe("2026-11-23");
     expect(data.days.at(-1)?.date).toBe("2026-12-03");
-    expect(data.days[0].date).toBe("2026-11-20");
+    expect(data.weeks.map((w) => w.weekStart)).toEqual([
+      "2026-11-23",
+      "2026-11-30",
+    ]);
+  });
+
+  it("counts the oldest week's Monday hit on a Monday", async () => {
+    entries([{ date: "2026-11-23" }]);
+    const data = await getGoalChartData("g1", "2026-11-30", 3, null, 2);
+    expect(data.weeks).toHaveLength(2);
+    expect(data.weeks[0]).toMatchObject({
+      weekStart: "2026-11-23",
+      daysCompleted: 1,
+    });
   });
 
   it("marks a week met when it reaches daysPerWeek", async () => {
@@ -230,8 +243,10 @@ describe("getGoalChartData", () => {
 
   it("has one entry per date across the fall DST change", async () => {
     entries([]);
-    const data = await getGoalChartData("g1", "2026-11-03", 3, null, 1);
+    const data = await getGoalChartData("g1", "2026-11-03", 3, null, 2);
     expect(data.days.map((d) => d.date)).toEqual([
+      "2026-10-26",
+      "2026-10-27",
       "2026-10-28",
       "2026-10-29",
       "2026-10-30",
