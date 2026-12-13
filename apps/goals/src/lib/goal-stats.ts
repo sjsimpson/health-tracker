@@ -43,3 +43,15 @@ export function hitRate({
   ).length;
   return Math.min(1, hits / expected);
 }
+
+export function liveStreak(
+  streak: { currentStreak: number; lastCompletedDate: string | null } | null,
+  today: string
+): number {
+  if (!streak?.lastCompletedDate) return 0;
+  const gap = differenceInCalendarDays(
+    parseISO(today),
+    parseISO(streak.lastCompletedDate)
+  );
+  return gap <= 1 ? streak.currentStreak : 0;
+}

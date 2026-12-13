@@ -7,6 +7,7 @@ import {
   monthFromParam,
   monthGrid,
   perfectDays,
+  toMonthGoal,
 } from "./month";
 
 const gym = {
@@ -102,8 +103,47 @@ describe("monthFromParam", () => {
       "2026-00",
       "2026-1",
       "2027-01",
+      "0000-01",
     ]) {
       expect(monthFromParam(bad, today)).toBe("2026-12");
     }
+  });
+});
+
+describe("toMonthGoal", () => {
+  const goal = {
+    id: "g",
+    type: "Gym",
+    createdAt: new Date("2026-11-10T03:00:00Z"),
+    updatedAt: new Date("2026-11-20T03:00:00Z"),
+  };
+
+  it("dates an archived goal's start and end in the user's zone", () => {
+    expect(
+      toMonthGoal({ ...goal, isActive: false }, "America/Los_Angeles")
+    ).toMatchObject({ createdOn: "2026-11-09", archivedOn: "2026-11-19" });
+  });
+
+  it("gives an active goal no end", () => {
+    expect(toMonthGoal({ ...goal, isActive: true }, "UTC")).toMatchObject({
+      createdOn: "2026-11-10",
+      archivedOn: null,
+    });
+  });
+});
+
+describe("dayShares", () => {
+  const cells = (states: string[]) =>
+    ({
+      days: ["2026-12-01"],
+      rows: states.map((state) => ({ cells: [{ state, today: false }] })),
+    }) as unknown as Parameters<typeof dayShares>[0];
+
+  it("counts done over on, half and missed, leaving out none and future", () => {
+    expect(dayShares(cells(["on", "half", "none", "future"]))).toEqual([0.5]);
+  });
+
+  it("is zero when no goal counts that day", () => {
+    expect(dayShares(cells(["none", "future"]))).toEqual([0]);
   });
 });

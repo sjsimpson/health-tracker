@@ -75,7 +75,7 @@ export function MonthTracker({ grid, today }: { grid: Grid; today: string }) {
         <div
           className="grid items-center gap-[3px]"
           style={{
-            gridTemplateColumns: `110px repeat(${grid.days.length}, 24px)`,
+            gridTemplateColumns: `96px repeat(${grid.days.length}, 24px)`,
           }}
         >
           <span />

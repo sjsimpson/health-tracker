@@ -11,7 +11,12 @@ import { PageHeader } from "@repo/ui/components/page-header";
 import { cn } from "@repo/ui/lib/utils";
 
 import { goalColor } from "@/lib/goal-colors";
-import { HIT_RATE_WINDOW_DAYS, hitRate, targetLabel } from "@/lib/goal-stats";
+import {
+  HIT_RATE_WINDOW_DAYS,
+  hitRate,
+  liveStreak,
+  targetLabel,
+} from "@/lib/goal-stats";
 import {
   cellFor,
   dayShares,
@@ -149,7 +154,7 @@ export default async function GoalsPage() {
                     {goal.isActive ? (
                       <>
                         <b className="text-foreground">
-                          {goal.streak?.currentStreak ?? 0}d
+                          {liveStreak(goal.streak, today)}d
                         </b>{" "}
                         streak ·{" "}
                         <b className="text-foreground">

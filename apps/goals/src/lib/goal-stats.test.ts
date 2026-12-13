@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hitRate, targetLabel } from "./goal-stats";
+import { hitRate, liveStreak, targetLabel } from "./goal-stats";
 
 describe("targetLabel", () => {
   it("describes a daily check-off goal", () => {
@@ -92,5 +92,27 @@ describe("hitRate", () => {
     expect(
       hitRate({ ...base, completedDates: ["2026-10-15"], daysPerWeek: 7 })
     ).toBe(0);
+  });
+});
+
+describe("liveStreak", () => {
+  const today = "2026-12-13";
+  const streak = (lastCompletedDate: string | null) => ({
+    currentStreak: 5,
+    lastCompletedDate,
+  });
+
+  it("keeps a streak done today or yesterday", () => {
+    expect(liveStreak(streak("2026-12-13"), today)).toBe(5);
+    expect(liveStreak(streak("2026-12-12"), today)).toBe(5);
+  });
+
+  it("drops a streak that lapsed before yesterday", () => {
+    expect(liveStreak(streak("2026-12-11"), today)).toBe(0);
+  });
+
+  it("is zero with no streak yet", () => {
+    expect(liveStreak(null, today)).toBe(0);
+    expect(liveStreak(streak(null), today)).toBe(0);
   });
 });

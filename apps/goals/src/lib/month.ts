@@ -119,6 +119,7 @@ export function monthFromParam(
   today: string
 ): string {
   const current = today.slice(0, 7);
-  const valid = param !== undefined && /^\d{4}-(0[1-9]|1[0-2])$/.test(param);
+  const valid =
+    param !== undefined && /^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(param);
   return valid && param <= current ? param : current;
 }
