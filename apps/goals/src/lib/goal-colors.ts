@@ -1,4 +1,4 @@
-const knownTypeColors: Record<string, string> = {
+export const knownTypeColors: Record<string, string> = {
   Calories: "#e2461d",
   Protein: "#2b57e8",
   Gym: "#8b4fd6",
@@ -9,15 +9,15 @@ const knownTypeColors: Record<string, string> = {
   Meditation: "#3f8f3a",
 };
 
-const customPalette = [
+export const customPalette = [
   "#1f8fd1",
   "#7a7a12",
   "#8b5a2b",
-  "#3b3f9e",
-  "#d65c86",
-  "#4f8a14",
-  "#5b7c99",
   "#9e3b3b",
+  "#1c469c",
+  "#d025b4",
+  "#7e3285",
+  "#1f4c7a",
 ];
 
 export function goalColor(type: string): string {
