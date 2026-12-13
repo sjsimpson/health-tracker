@@ -31,6 +31,7 @@ qa_env() { :; }
 qa_setup() { :; }
 # shellcheck source=/dev/null
 . "$here/qa-stack.conf"
+conf_apps=$QA_APPS
 [[ -z "$want" ]] || QA_APPS=${want//,/ }
 
 dc() { docker compose -p "$project" -f "$here/qa-stack.compose.yml" $(for s in $QA_SERVICES; do printf -- '--profile %s ' "$s"; done) "$@"; }
@@ -57,6 +58,13 @@ app_pid() {
 }
 # containers' ids and start times: changes whenever their tmpfs data is gone
 services_key() { local ids; ids=$(dc ps -q); [[ -z "$ids" ]] || docker inspect -f '{{.Id}} {{.State.StartedAt}}' $ids | sort; }
+check_apps() { # every app to start is in the conf and has its qa_app_<name>
+  local a
+  for a in $QA_APPS; do
+    [[ " $conf_apps " == *" $a "* ]] || { echo "unknown app $a (qa-stack.conf has: $conf_apps)" >&2; exit 2; }
+    declare -F "qa_app_$a" >/dev/null || { echo "qa-stack.conf: no qa_app_$a" >&2; exit 2; }
+  done
+}
 urls() { for a in $QA_APPS; do echo "$a: http://localhost:$(app_port "$a")"; done; }
 need_up() { [[ -f "$state/env" ]] || { echo "no stack $name: run qa-stack up first" >&2; exit 1; }; }
 
@@ -106,7 +114,7 @@ with_env() (
 write_env() { # [db] [file]: the overrides, pointed at database db
   local a db=${1:-qa} out=${2:-$state/env}
   export QA_NAME=$name
-  for a in $QA_APPS; do
+  for a in $conf_apps; do
     export "QA_PORT_$(tr a-z- A-Z_ <<<"$a")=$(app_port "$a")"
     export "QA_URL_$(tr a-z- A-Z_ <<<"$a")=http://localhost:$(app_port "$a")"
   done
@@ -152,6 +160,7 @@ wait_http() { # app pid
 case "$cmd" in
 up)
   t0=$SECONDS
+  check_apps
   mkdir -p "$state"
   take_slot
   echo "services: $QA_SERVICES (compose project $project)"
@@ -160,7 +169,7 @@ up)
   # app ports after Docker's, so they can't collide; a saved port now held by
   # something that isn't this stack gets a new one
   touch "$state/ports"
-  for a in $QA_APPS; do
+  for a in $conf_apps; do
     p=$(app_port "$a") l=""
     [[ -n "$p" ]] && l=$(listener "$p")
     [[ -n "$p" ]] && { [[ -z "$l" ]] || ours "$l" "$(app_pid "$a")"; } && continue
@@ -178,7 +187,9 @@ up)
   # data lives on tmpfs: a restarted or recreated container comes back empty
   key=$(services_key)
   if [[ "$(cat "$state/setup.done" 2>/dev/null)" != "$key" ]]; then
-    with_env qa_setup >"$state/setup.log" 2>&1 || { echo "setup failed:" >&2; tail -30 "$state/setup.log" >&2; exit 1; }
+    # in the background so errexit holds inside qa_setup: a failed step stops it
+    with_env qa_setup >"$state/setup.log" 2>&1 &
+    wait $! || { echo "setup failed:" >&2; tail -30 "$state/setup.log" >&2; exit 1; }
     echo "$key" >"$state/setup.done"
     echo "setup done (+$((SECONDS - t0))s)"
   fi
@@ -229,12 +240,13 @@ slots)
   true
   ;;
 down)
+  docker info >/dev/null 2>&1 || { echo "docker unreachable: kept the state and slot; run down again once Docker is up" >&2; exit 1; }
   ports=""
-  for a in $QA_APPS; do
+  for a in $conf_apps; do
     ports+=" $(app_port "$a")"
     [[ -n "$(app_pid "$a")" ]] && kill_tree "$(app_pid "$a")"
   done
-  dc down -v --remove-orphans 2>&1 | grep -vE 'Stopp|Remov' || true
+  out=$(dc down -v --remove-orphans 2>&1) || { echo "docker compose down failed (state and slot kept):" >&2; echo "$out" >&2; exit 1; }
   h=$(slot_held); [[ -z "$h" ]] || rm -rf "$(dirname "$h")"
   rm -rf "$state"
   sleep 1

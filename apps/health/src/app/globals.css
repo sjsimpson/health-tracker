@@ -1,0 +1,11 @@
+@import "@repo/ui/globals.css";
+
+@theme inline {
+  --color-brand: var(--brand);
+}
+
+:root {
+  --brand: #0f8a7d;
+  --ring: #0f8a7d;
+  --sidebar-ring: #0f8a7d;
+}
