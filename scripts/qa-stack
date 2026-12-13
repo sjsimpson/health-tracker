@@ -45,7 +45,18 @@ ours() { # is $1 the recorded app process $2, or one of its descendants?
   while [[ -n "$p" && "$p" != 1 && "$p" != 0 ]]; do [[ "$p" == "$2" ]] && return 0; p=$(ps -o ppid= -p "$p" | tr -d ' '); done
   return 1
 }
-app_pid() { cat "$state/$1.pid" 2>/dev/null || true; }
+# the app's recorded pid, only while that pid is still the process we started
+# (same start time), so a reused pid after a reboot is never killed
+started() { ps -o lstart= -p "$1" 2>/dev/null | tr -s ' ' | sed 's/^ //; s/ $//'; }
+app_pid() {
+  local pid start
+  [[ -f "$state/$1.pid" ]] || return 0
+  read -r pid start <"$state/$1.pid"
+  [[ -n "$pid" && "$(started "$pid")" == "$start" ]] && echo "$pid"
+  return 0
+}
+# containers' ids and start times: changes whenever their tmpfs data is gone
+services_key() { local ids; ids=$(dc ps -q); [[ -z "$ids" ]] || docker inspect -f '{{.Id}} {{.State.StartedAt}}' $ids | sort; }
 urls() { for a in $QA_APPS; do echo "$a: http://localhost:$(app_port "$a")"; done; }
 need_up() { [[ -f "$state/env" ]] || { echo "no stack $name: run qa-stack up first" >&2; exit 1; }; }
 
@@ -144,7 +155,8 @@ up)
   mkdir -p "$state"
   take_slot
   echo "services: $QA_SERVICES (compose project $project)"
-  dc up -d --quiet-pull 2>&1 | grep -vE 'Pull|Wait|Running|Start|Creat|Network|Volume|Healthy' || true
+  out=$(dc up -d --quiet-pull 2>&1) || { echo "docker compose up failed:" >&2; echo "$out" >&2; exit 1; }
+  grep -vE 'Pull|Wait|Running|Start|Creat|Network|Volume|Healthy' <<<"$out" || true
   # app ports after Docker's, so they can't collide; a saved port now held by
   # something that isn't this stack gets a new one
   touch "$state/ports"
@@ -163,9 +175,11 @@ up)
 
   cd "$root"
   [[ -d node_modules ]] || { echo "install: $QA_INSTALL"; $QA_INSTALL >"$state/install.log" 2>&1 || { tail -20 "$state/install.log" >&2; exit 1; }; }
-  if [[ ! -f "$state/setup.done" ]]; then
+  # data lives on tmpfs: a restarted or recreated container comes back empty
+  key=$(services_key)
+  if [[ "$(cat "$state/setup.done" 2>/dev/null)" != "$key" ]]; then
     with_env qa_setup >"$state/setup.log" 2>&1 || { echo "setup failed:" >&2; tail -30 "$state/setup.log" >&2; exit 1; }
-    touch "$state/setup.done"
+    echo "$key" >"$state/setup.done"
     echo "setup done (+$((SECONDS - t0))s)"
   fi
 
@@ -174,7 +188,7 @@ up)
     pid=$(app_pid "$a")
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then echo "up: $a"; continue; fi
     (trap '' HUP; export PORT=$p; cd "$root"; with_env "qa_app_$a") >"$state/$a.log" 2>&1 </dev/null &
-    echo "$!" >"$state/$a.pid"
+    echo "$! $(started "$!")" >"$state/$a.pid"
     echo "starting: $a on :$p"
   done
   for a in $QA_APPS; do wait_http "$a" "$(app_pid "$a")"; done
