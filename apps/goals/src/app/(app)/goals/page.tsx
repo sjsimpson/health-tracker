@@ -26,6 +26,7 @@ import {
 } from "@/lib/month";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
+import { StarterGoals } from "@/components/goals/starter-goals";
 
 const RECENT_DAYS = 14;
 
@@ -113,9 +114,7 @@ export default async function GoalsPage() {
       )}
 
       {goals.length === 0 ? (
-        <Card className="text-muted-foreground px-4 py-8 text-center text-sm">
-          No goals yet. Create one to get started.
-        </Card>
+        <StarterGoals />
       ) : (
         <Card className="gap-0 px-3 py-1">
           {[...active, ...archived].map((goal) => {

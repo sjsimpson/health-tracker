@@ -1,12 +1,10 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
-import Link from "next/link";
 
 import { format, parseISO, subDays } from "date-fns";
 
 import { auth } from "@repo/auth";
-import { Button } from "@repo/ui/components/button";
-import { Card, CardContent } from "@repo/ui/components/card";
+import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
@@ -21,6 +19,7 @@ import {
 import { getProfile, getUserToday } from "@/queries/profile";
 import { FriendProgressRow } from "@/components/friends/friend-progress-card";
 import { DayRollover } from "@/components/goals/day-rollover";
+import { StarterGoals } from "@/components/goals/starter-goals";
 import { TodayCard } from "@/components/today/today-card";
 import { WeekCard } from "@/components/today/week-card";
 
@@ -36,16 +35,7 @@ async function TodaySection({
   const goals = await getUserGoalsWithTodayStatus(userId, today);
 
   if (goals.length === 0) {
-    return (
-      <Card>
-        <CardContent className="py-8 text-center">
-          <p className="text-muted-foreground">No goals set up yet.</p>
-          <Button className="mt-4" render={<Link href="/goals/new" />}>
-            Create your first goal
-          </Button>
-        </CardContent>
-      </Card>
-    );
+    return <StarterGoals />;
   }
 
   const recent = await getCalendarData(
