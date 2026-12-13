@@ -95,6 +95,7 @@ export default async function GoalDetailPage({
   const target = Number(goal.targetValue);
   const color = goalColor(goal.type);
   const monthGoal = toMonthGoal(goal, profile?.timezone);
+  const weekStartsOn = weekStartOf(profile);
 
   const [entries, chartData] = await Promise.all([
     getAllGoalEntries(goalId),
@@ -102,14 +103,14 @@ export default async function GoalDetailPage({
       goalId,
       today,
       goal.daysPerWeek,
-      weekStartOf(profile),
+      weekStartsOn,
       isNumeric ? target : null
     ),
   ]);
 
   const byDate = Object.fromEntries(entries.map((e) => [e.date, e.completed]));
   const todayEntry = entries.find((e) => e.date === today);
-  const weekStart = getWeekBounds(today, weekStartOf(profile)).start;
+  const weekStart = getWeekBounds(today, weekStartsOn).start;
   const weekHits = entries.filter(
     (e) => e.completed && e.date >= weekStart && e.date <= today
   ).length;
@@ -191,7 +192,7 @@ export default async function GoalDetailPage({
           entries={byDate}
           today={today}
           color={color}
-          weekStartsOn={weekStartOf(profile)}
+          weekStartsOn={weekStartsOn}
         />
       </Card>
 

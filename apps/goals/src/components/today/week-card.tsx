@@ -1,4 +1,4 @@
-import { addDays, format, parseISO } from "date-fns";
+import { addDays, format, getWeek, parseISO } from "date-fns";
 
 import { Block } from "@repo/ui/components/block";
 import { Card } from "@repo/ui/components/card";
@@ -21,6 +21,11 @@ export function WeekCard({
   weekStart: string;
   today: string;
 }) {
+  const weekStartsOn = parseISO(weekStart).getDay() === 0 ? 0 : 1;
+  const weekNumber = getWeek(parseISO(today), {
+    weekStartsOn,
+    firstWeekContainsDate: weekStartsOn === 1 ? 4 : 1,
+  });
   const days = Array.from({ length: 7 }, (_, i) =>
     format(addDays(parseISO(weekStart), i), "yyyy-MM-dd")
   );
@@ -29,7 +34,7 @@ export function WeekCard({
     <Card className="gap-1.5 px-3 py-2.5">
       <div className="label-mono text-ink-3 flex justify-between text-[9.5px]">
         <span>This week</span>
-        <span>Wk {format(parseISO(today), "I")}</span>
+        <span>Wk {weekNumber}</span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_repeat(7,22px)] items-center gap-[3px]">
         <span />
