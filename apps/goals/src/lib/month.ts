@@ -103,13 +103,21 @@ export function perfectDays(
   return grid.days.filter((day, i) => day < today && shares[i] === 1).length;
 }
 
+type ArchivableGoal = {
+  isActive: boolean;
+  archivedAt: Date | null;
+  updatedAt: Date;
+};
+
+export function archiveTime(goal: Omit<ArchivableGoal, "isActive">) {
+  return goal.archivedAt ?? goal.updatedAt;
+}
+
 export function toMonthGoal(
-  goal: {
+  goal: ArchivableGoal & {
     id: string;
     type: string;
-    isActive: boolean;
     createdAt: Date;
-    updatedAt: Date;
   },
   timeZone: string | null | undefined
 ): MonthGoal {
@@ -119,7 +127,7 @@ export function toMonthGoal(
     createdOn: todayInTimeZone(timeZone, goal.createdAt),
     archivedOn: goal.isActive
       ? null
-      : todayInTimeZone(timeZone, goal.updatedAt),
+      : todayInTimeZone(timeZone, archiveTime(goal)),
   };
 }
 

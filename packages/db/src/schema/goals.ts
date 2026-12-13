@@ -29,13 +29,12 @@ export const goals = pgTable(
     unit: text("unit"),
     daysPerWeek: integer("days_per_week").notNull().default(7),
     isActive: boolean("is_active").notNull().default(true),
+    archivedAt: timestamp("archived_at"),
     visibility: visibilityEnum("visibility").notNull().default("private"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
-  (table) => [
-    index("goals_user_active_idx").on(table.userId, table.isActive),
-  ]
+  (table) => [index("goals_user_active_idx").on(table.userId, table.isActive)]
 );
 
 export const goalEntries = pgTable(
