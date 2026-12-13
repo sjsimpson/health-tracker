@@ -38,7 +38,7 @@ export function GoalMonthCalendar({
           aria-label="Previous month"
           disabled={month <= first}
           onClick={() => shift(-1)}
-          className="border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88] disabled:opacity-30"
+          className="touch-target border-rule bg-card ease-snap relative grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88] disabled:opacity-30"
         >
           ‹
         </button>
@@ -53,7 +53,7 @@ export function GoalMonthCalendar({
           aria-label="Next month"
           disabled={month >= current}
           onClick={() => shift(1)}
-          className="border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88] disabled:opacity-30"
+          className="touch-target border-rule bg-card ease-snap relative grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88] disabled:opacity-30"
         >
           ›
         </button>

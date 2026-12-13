@@ -124,7 +124,7 @@ export function ProfileForm({
               value={field.state.value}
               onValueChange={(v) => v && field.handleChange(v)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="Weight Unit" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -165,7 +165,7 @@ export function ProfileForm({
               value={field.state.value}
               onValueChange={(v) => v && field.handleChange(v)}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="Week Starts On" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -194,7 +194,7 @@ export function ProfileForm({
                 v && field.handleChange(v as "private" | "public")
               }
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="Weight for friends" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

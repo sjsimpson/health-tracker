@@ -117,7 +117,7 @@ export function GoalEditForm({
                           v && dirField.handleChange(v as TargetDirection)
                         }
                       >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger aria-label="Direction" className="w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -165,7 +165,7 @@ export function GoalEditForm({
                           required
                           disabled={availableUnits.length <= 1}
                         >
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger aria-label="Unit" className="w-full">
                             <SelectValue placeholder="Select" />
                           </SelectTrigger>
                           <SelectContent>
@@ -195,7 +195,7 @@ export function GoalEditForm({
                 {field.state.value} day{field.state.value !== 1 ? "s" : ""}
               </span>
             </div>
-            <Slider
+            <Slider aria-label="Days per week"
               min={1}
               max={7}
               step={1}
@@ -219,7 +219,7 @@ export function GoalEditForm({
                 v && field.handleChange(v as "private" | "public")
               }
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="Visibility" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

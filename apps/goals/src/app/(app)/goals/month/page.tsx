@@ -37,7 +37,7 @@ function MonthLink({
   children: React.ReactNode;
 }) {
   const className = cn(
-    "border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88]",
+    "relative touch-target border-rule bg-card ease-snap grid size-7 place-items-center rounded-md border-[1.5px] text-sm font-bold transition-transform active:scale-[0.88]",
     disabled && "pointer-events-none opacity-30"
   );
   return disabled ? (
@@ -86,7 +86,7 @@ export default async function MonthPage({
         eyebrow={`${perfect} perfect day${perfect === 1 ? "" : "s"}`}
         title={format(parseISO(`${month}-01`), "MMMM yyyy")}
         actions={
-          <>
+          <span className="flex gap-4">
             <MonthLink
               month={shiftMonth(month, -1)}
               label="Previous month"
@@ -101,7 +101,7 @@ export default async function MonthPage({
             >
               ›
             </MonthLink>
-          </>
+          </span>
         }
       />
       <Card className="gap-3 px-3 py-3 md:mx-[calc((100%-min(100vw-3rem,1000px))/2)] md:px-5">
