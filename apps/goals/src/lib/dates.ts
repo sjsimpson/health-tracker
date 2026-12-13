@@ -1,4 +1,6 @@
-import { format, getISOWeek, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
+
+import { weekNumber, type WeekStart } from "@/lib/week";
 
 type Result<T> = { ok: true; value: T } | { ok: false };
 
@@ -31,7 +33,7 @@ export function todayInTimeZone(
     : todayInTimeZone("UTC", now);
 }
 
-export function formatDateLine(date: string): string {
-  const day = parseISO(date);
-  return `${format(day, "EEE dd MMM")} · WK ${getISOWeek(day)}`.toUpperCase();
+export function formatDateLine(date: string, weekStartsOn: WeekStart): string {
+  const day = format(parseISO(date), "EEE dd MMM");
+  return `${day} · WK ${weekNumber(date, weekStartsOn)}`.toUpperCase();
 }

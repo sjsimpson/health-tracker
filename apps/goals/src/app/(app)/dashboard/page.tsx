@@ -107,7 +107,10 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <DayRollover timeZone={profile!.timezone} />
-      <PageHeader eyebrow={formatDateLine(todayStr)} title="Today" />
+      <PageHeader
+        eyebrow={formatDateLine(todayStr, weekStartOf(profile))}
+        title="Today"
+      />
 
       <div className="space-y-4">
         <Suspense
