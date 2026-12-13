@@ -179,3 +179,33 @@ export async function getFriendsDayProgress(
     }))
     .filter((f) => f.goals.length > 0);
 }
+
+export async function getInviter(userId: string, inviterId: string) {
+  if (inviterId === userId) return null;
+  const inviter = await db.query.user.findFirst({
+    where: eq(user.id, inviterId),
+    columns: { id: true, name: true },
+  });
+  if (!inviter) return null;
+  const existing = await db.query.friendships.findFirst({
+    where: or(
+      and(
+        eq(friendships.requesterId, userId),
+        eq(friendships.addresseeId, inviterId)
+      ),
+      and(
+        eq(friendships.requesterId, inviterId),
+        eq(friendships.addresseeId, userId)
+      )
+    ),
+    columns: { status: true },
+  });
+  return {
+    ...inviter,
+    status: !existing
+      ? ("none" as const)
+      : existing.status === "accepted"
+        ? ("friends" as const)
+        : ("pending" as const),
+  };
+}

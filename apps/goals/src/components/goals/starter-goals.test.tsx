@@ -42,7 +42,7 @@ afterEach(cleanup);
 
 describe("StarterGoals", () => {
   it("sends a valid private goal for every starter", async () => {
-    render(<StarterGoals />);
+    render(<StarterGoals userId="u1" />);
     for (const name of [/^Water/, /^Steps/, /^Gym/, /^Reading/]) {
       await tap(name);
     }
@@ -60,15 +60,29 @@ describe("StarterGoals", () => {
   });
 
   it("says so when the goal is added", async () => {
-    render(<StarterGoals />);
+    render(<StarterGoals userId="u1" />);
     await tap(/^Gym/);
     expect(toasts).toEqual(["Gym added. Check it off today."]);
   });
 
   it("says so when the save fails", async () => {
     createGoal.mockResolvedValue({ validationErrors: {} });
-    render(<StarterGoals />);
+    render(<StarterGoals userId="u1" />);
     await tap(/^Gym/);
     expect(toasts).toEqual(["Couldn't add Gym. Try again in a moment."]);
+  });
+
+  it("copies an invite link with your id", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    render(<StarterGoals userId="u1" />);
+    await tap(/copy invite link/i);
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/friends?add=u1`
+    );
+    expect(toasts).toEqual(["Invite link copied. Send it to a friend."]);
   });
 });

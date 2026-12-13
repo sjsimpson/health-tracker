@@ -34,7 +34,7 @@ async function TodaySection({
   const goals = await getUserGoalsWithTodayStatus(userId, today);
 
   if (goals.length === 0) {
-    return <StarterGoals />;
+    return <StarterGoals userId={userId} />;
   }
 
   const recent = await getCalendarData(

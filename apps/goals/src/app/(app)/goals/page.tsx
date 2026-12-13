@@ -113,7 +113,7 @@ export default async function GoalsPage() {
       )}
 
       {goals.length === 0 ? (
-        <StarterGoals />
+        <StarterGoals userId={userId} />
       ) : (
         <Card className="gap-0 px-3 py-1">
           {[...active, ...archived].map((goal) => {
