@@ -11,6 +11,7 @@ import {
   type TargetDirection,
 } from "@/types";
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
 import { Checkbox } from "@repo/ui/components/checkbox";
@@ -78,6 +79,11 @@ export function GoalEditForm({
     onSuccess: ({ data }) => {
       onClose();
       if (data) router.push(`/goals/${data.goal.id}`);
+    },
+    onError: () => {
+      toast("Couldn't start a new goal. It may have changed in another tab.");
+      onClose();
+      router.refresh();
     },
   });
   const [pending, setPending] = useState<GoalChanges | null>(null);

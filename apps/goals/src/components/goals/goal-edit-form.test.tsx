@@ -19,9 +19,15 @@ vi.mock("@/actions/goals", () => ({
   replaceGoal: "replaceGoal",
   deleteGoal: "deleteGoal",
 }));
+const toasts: string[] = [];
+let failing = false;
+vi.mock("sonner", () => ({ toast: (message: string) => toasts.push(message) }));
 vi.mock("next-safe-action/hooks", () => ({
-  useAction: (action: string) => ({
-    execute: (input: unknown) => calls.push({ action, input }),
+  useAction: (action: string, opts: { onError?: () => void } = {}) => ({
+    execute: (input: unknown) => {
+      calls.push({ action, input });
+      if (failing) opts.onError?.();
+    },
     isPending: false,
   }),
 }));
@@ -58,6 +64,8 @@ async function setTarget(value: string) {
 
 beforeEach(() => {
   calls.length = 0;
+  toasts.length = 0;
+  failing = false;
 });
 
 afterEach(cleanup);
@@ -114,5 +122,15 @@ describe("GoalEditForm", () => {
     await tap(/^back$/i);
     expect(calls).toHaveLength(0);
     expect(screen.getByDisplayValue("10000")).toBeTruthy();
+  });
+
+  it("says so when the goal was already replaced elsewhere", async () => {
+    failing = true;
+    render(<GoalEditForm goal={steps} onClose={() => {}} />);
+    await setTarget("10000");
+    await tap(/start a new goal/i);
+    expect(toasts).toEqual([
+      "Couldn't start a new goal. It may have changed in another tab.",
+    ]);
   });
 });
