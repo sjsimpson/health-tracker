@@ -174,8 +174,11 @@ export async function getGoalChartData(
     { count: number; start: string; label: string }
   >();
 
-  // Build daily data going back N weeks
-  const totalDays = weeks * 7;
+  const firstMonday = getWeekBounds(
+    format(subDays(todayDate, (weeks - 1) * 7), "yyyy-MM-dd")
+  ).start;
+  const totalDays =
+    differenceInCalendarDays(todayDate, parseISO(firstMonday)) + 1;
   for (let daysAgo = totalDays - 1; daysAgo >= 0; daysAgo--) {
     const dateStr = format(subDays(todayDate, daysAgo), "yyyy-MM-dd");
     const { start } = getWeekBounds(dateStr);
