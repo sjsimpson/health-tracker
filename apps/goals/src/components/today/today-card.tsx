@@ -1,6 +1,12 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 
 import { isCompleted } from "@/types";
@@ -56,29 +62,38 @@ export function TodayCard({
   const done = goals.filter((g) => status[g.id]?.done).length;
   const total = goals.length;
   const sorted = [...goals].sort(
-    (a, b) => Number(status[a.id]?.done) - Number(status[b.id]?.done)
+    (a, b) => Number(a.isCheckedToday) - Number(b.isCheckedToday)
   );
 
+  const latest = useRef(status);
+  useEffect(() => {
+    latest.current = status;
+  }, [status]);
+
   function announce(message: string, undo: () => void) {
-    toast(message, { action: { label: "Undo", onClick: undo } });
+    return toast(message, { action: { label: "Undo", onClick: undo } });
   }
 
-  function failed(goal: TodayGoal) {
+  function failed(goal: TodayGoal, toastId?: string | number) {
+    if (toastId !== undefined) toast.dismiss(toastId);
     toast(`Couldn't save ${goal.type}. Try again in a moment.`);
   }
 
-  function setChecked(goal: TodayGoal, checked: boolean) {
+  function setChecked(
+    goal: TodayGoal,
+    checked: boolean,
+    toastId?: string | number
+  ) {
     startTransition(async () => {
       setStatus({ id: goal.id, done: checked, value: null });
       const result = await checkIn({ goalId: goal.id, date: today, checked });
-      if (!result?.data) failed(goal);
+      if (!result?.data) failed(goal, toastId);
     });
   }
 
   function toggle(goal: TodayGoal) {
     const next = !status[goal.id].done;
-    setChecked(goal, next);
-    announce(
+    const toastId = announce(
       !next
         ? `${goal.type} unchecked.`
         : done + 1 === total
@@ -86,48 +101,75 @@ export function TodayCard({
           : `${goal.type} checked.`,
       () => setChecked(goal, !next)
     );
+    setChecked(goal, next, toastId);
   }
 
-  function saveValue(goal: TodayGoal, value: number) {
+  function saveValue(
+    goal: TodayGoal,
+    value: number,
+    toastId?: string | number
+  ) {
+    startTransition(async () => {
+      setStatus({
+        id: goal.id,
+        done: isCompleted(
+          value,
+          Number(goal.targetValue),
+          goal.targetDirection
+        ),
+        value,
+      });
+      const result = await checkIn({ goalId: goal.id, date: today, value });
+      if (!result?.data) failed(goal, toastId);
+    });
+  }
+
+  function clearValue(goal: TodayGoal, toastId?: string | number) {
+    startTransition(async () => {
+      setStatus({ id: goal.id, done: false, value: null });
+      const result = await undoCheckIn({ goalId: goal.id, date: today });
+      if (!result?.data) failed(goal, toastId);
+    });
+  }
+
+  function restoreValue(
+    goal: TodayGoal,
+    expected: number | null,
+    value: number | null
+  ) {
+    if (latest.current[goal.id]?.value !== expected) return;
+    if (value === null) clearValue(goal);
+    else saveValue(goal, value);
+  }
+
+  function logValue(goal: TodayGoal, value: number) {
+    setAdding(null);
+    const previous = status[goal.id].value;
     const nowDone = isCompleted(
       value,
       Number(goal.targetValue),
       goal.targetDirection
     );
-    startTransition(async () => {
-      setStatus({ id: goal.id, done: nowDone, value });
-      const result = await checkIn({ goalId: goal.id, date: today, value });
-      if (!result?.data) failed(goal);
-    });
-    return nowDone;
-  }
-
-  function logValue(goal: TodayGoal, value: number) {
-    setAdding(null);
-    const nowDone = saveValue(goal, value);
-    announce(
+    const toastId = announce(
       !nowDone
         ? `${goal.type} logged.`
-        : done + 1 === total
+        : !status[goal.id].done && done + 1 === total
           ? "Perfect day. Every box checked."
           : `${goal.type} done.`,
-      () => clearValue(goal)
+      () => restoreValue(goal, value, previous)
     );
-  }
-
-  function clearValue(goal: TodayGoal) {
-    startTransition(async () => {
-      setStatus({ id: goal.id, done: false, value: null });
-      const result = await undoCheckIn({ goalId: goal.id, date: today });
-      if (!result?.data) failed(goal);
-    });
+    saveValue(goal, value, toastId);
   }
 
   function clear(goal: TodayGoal) {
     const previous = status[goal.id].value;
-    clearValue(goal);
-    if (previous !== null)
-      announce(`${goal.type} cleared.`, () => saveValue(goal, previous));
+    const toastId =
+      previous !== null
+        ? announce(`${goal.type} cleared.`, () =>
+            restoreValue(goal, null, previous)
+          )
+        : undefined;
+    clearValue(goal, toastId);
   }
 
   const ringOffset = total ? 100.5 * (1 - done / total) : 100.5;

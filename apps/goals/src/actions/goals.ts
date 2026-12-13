@@ -135,8 +135,6 @@ export const checkIn = authedAction
         eq(goalEntries.date, parsedInput.date)
       ),
     });
-    // Check-off goals: an explicit `checked` sets the state (so a stale
-    // Undo can't flip it); without it the call toggles, as before.
     const wantChecked = parsedInput.checked ?? !existing;
 
     if (isNumeric) {
