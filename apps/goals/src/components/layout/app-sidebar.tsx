@@ -47,7 +47,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <Link href="/dashboard" className="px-2 text-lg font-bold">
-          Health Tracker
+          Fremo Goals
         </Link>
       </SidebarHeader>
       <SidebarContent>

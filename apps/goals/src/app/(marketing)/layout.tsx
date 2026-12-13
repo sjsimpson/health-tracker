@@ -12,7 +12,7 @@ export default function MarketingLayout({
       <header className="border-b">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/" className="text-xl font-bold">
-            Health Tracker
+            Fremo Goals
           </Link>
           <nav className="flex items-center gap-4">
             <Button variant="ghost" render={<Link href="/login" />}>
@@ -25,7 +25,7 @@ export default function MarketingLayout({
       <main className="flex-1">{children}</main>
       <footer className="border-t py-8">
         <div className="text-muted-foreground container mx-auto px-4 text-center text-sm">
-          Health Tracker
+          Fremo Goals
         </div>
       </footer>
     </>
