@@ -1,8 +1,5 @@
-import { headers } from "next/headers";
-
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 
-import { auth } from "@repo/auth";
 import {
   Card,
   CardContent,
@@ -24,6 +21,7 @@ import {
   TableRow,
 } from "@repo/ui/components/table";
 
+import { requireSession } from "@/lib/session";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { getTodayWeight, getWeightEntries } from "@/queries/weight";
 import { DayRollover } from "@/components/goals/day-rollover";
@@ -32,14 +30,14 @@ import { WeightChart } from "@/components/weight/weight-chart";
 import { WeightForm } from "@/components/weight/weight-form";
 
 export default async function WeightPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await requireSession();
   const [entries, today] = await Promise.all([
-    getWeightEntries(session!.user.id),
-    getUserToday(session!.user.id),
+    getWeightEntries(session.user.id),
+    getUserToday(session.user.id),
   ]);
   const [todayEntry, profile] = await Promise.all([
-    getTodayWeight(session!.user.id, today),
-    getProfile(session!.user.id),
+    getTodayWeight(session.user.id, today),
+    getProfile(session.user.id),
   ]);
 
   return (

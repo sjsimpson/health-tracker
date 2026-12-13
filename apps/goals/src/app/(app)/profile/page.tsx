@@ -1,7 +1,5 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 
-import { auth } from "@repo/auth";
 import {
   Card,
   CardContent,
@@ -10,13 +8,14 @@ import {
 } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
+import { requireSession } from "@/lib/session";
 import { getProfile } from "@/queries/profile";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { ProfileForm } from "@/components/profile/profile-form";
 
 export default async function ProfilePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const profile = await getProfile(session!.user.id);
+  const session = await requireSession();
+  const profile = await getProfile(session.user.id);
 
   return (
     <div className="mx-auto max-w-md space-y-6">
@@ -33,10 +32,7 @@ export default async function ProfilePage() {
           <CardTitle className="text-base">Your Profile</CardTitle>
         </CardHeader>
         <CardContent>
-          <ProfileForm
-            profile={profile ?? null}
-            userName={session!.user.name}
-          />
+          <ProfileForm profile={profile ?? null} userName={session.user.name} />
         </CardContent>
       </Card>
 
