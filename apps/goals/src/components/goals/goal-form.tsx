@@ -3,8 +3,6 @@
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
 
-import { useForm } from "@tanstack/react-form";
-
 import {
   directionOptions,
   getDefaultDirection,
@@ -12,11 +10,11 @@ import {
   goalTargetPlaceholders,
   isKnownGoalType,
   knownGoalTypes,
-  type TargetDirection,
   visibilityOptions,
+  type TargetDirection,
 } from "@/types";
+import { useForm } from "@tanstack/react-form";
 
-import { createGoal } from "@/actions/goals";
 import { Button } from "@repo/ui/components/button";
 import { Card, CardContent } from "@repo/ui/components/card";
 import { Checkbox } from "@repo/ui/components/checkbox";
@@ -30,6 +28,8 @@ import {
   SelectValue,
 } from "@repo/ui/components/select";
 import { Slider } from "@repo/ui/components/slider";
+
+import { createGoal } from "@/actions/goals";
 
 const OTHER = "__other__";
 
@@ -84,7 +84,7 @@ export function GoalForm() {
             {(field) => {
               const isOther = field.state.value === OTHER;
               const goalType = isOther
-                ? form.getFieldValue("customType")?.trim() ?? ""
+                ? (form.getFieldValue("customType")?.trim() ?? "")
                 : field.state.value;
               const availableUnits = getUnitsForGoalType(goalType);
               const goalTypeItems = [
@@ -186,7 +186,10 @@ export function GoalForm() {
                                       )
                                     }
                                   >
-                                    <SelectTrigger aria-label="Direction" className="w-full">
+                                    <SelectTrigger
+                                      aria-label="Direction"
+                                      className="w-full"
+                                    >
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -251,7 +254,10 @@ export function GoalForm() {
                                         required
                                         disabled={availableUnits.length <= 1}
                                       >
-                                        <SelectTrigger aria-label="Unit" className="w-full">
+                                        <SelectTrigger
+                                          aria-label="Unit"
+                                          className="w-full"
+                                        >
                                           <SelectValue placeholder="Select" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -287,15 +293,14 @@ export function GoalForm() {
                     {field.state.value !== 1 ? "s" : ""}
                   </span>
                 </div>
-                <Slider aria-label="Days per week"
+                <Slider
+                  aria-label="Days per week"
                   min={1}
                   max={7}
                   step={1}
                   value={[field.state.value]}
                   onValueChange={(val) =>
-                    field.handleChange(
-                      Array.isArray(val) ? val[0] : val
-                    )
+                    field.handleChange(Array.isArray(val) ? val[0] : val)
                   }
                 />
               </div>
@@ -328,12 +333,14 @@ export function GoalForm() {
             )}
           </form.Field>
 
-          <form.Subscribe selector={(state) => state.values.selectedType}>
-            {(selectedType) => {
-              const goalType =
-                selectedType === OTHER
-                  ? form.getFieldValue("customType")?.trim() ?? ""
-                  : selectedType;
+          <form.Subscribe
+            selector={(state) =>
+              state.values.selectedType === OTHER
+                ? state.values.customType.trim()
+                : state.values.selectedType
+            }
+          >
+            {(goalType) => {
               return (
                 <Button
                   type="submit"
