@@ -1,3 +1,5 @@
+import { TimeZoneCookie } from "@/components/layout/time-zone-cookie";
+
 export default function AuthLayout({
   children,
 }: {
@@ -6,6 +8,7 @@ export default function AuthLayout({
   return (
     <div className="bg-muted/40 flex min-h-screen items-center justify-center">
       <div className="w-full max-w-md px-4">{children}</div>
+      <TimeZoneCookie />
     </div>
   );
 }

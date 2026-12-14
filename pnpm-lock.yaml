@@ -206,6 +206,9 @@ importers:
       typescript-eslint:
         specifier: ^8.74.0
         version: 8.74.0(eslint@9.39.4(jiti@2.6.1))(typescript@5.9.3)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@20.19.39)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@2.14.2(@types/node@20.19.39)(typescript@5.9.3))(vite@8.4.1(@types/node@20.19.39)(esbuild@0.27.7)(jiti@2.6.1)(tsx@4.21.0))
 
   packages/db:
     dependencies:
