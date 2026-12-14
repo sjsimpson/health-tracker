@@ -5,28 +5,16 @@ import {
   ArrowRight,
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
-import { addDays, format, parseISO, subDays } from "date-fns";
-import { and, eq, gte, lte } from "drizzle-orm";
 
-import { db } from "@repo/db";
-import {
-  goalEntries,
-  goals,
-  user,
-  userProfiles,
-  weightEntries,
-} from "@repo/db/schema";
 import { Block } from "@repo/ui/components/block";
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
-import { todayInTimeZone } from "@/lib/dates";
 import { goalColor } from "@/lib/goal-colors";
 import { liveStreak, targetLabel } from "@/lib/goal-stats";
 import { requireSession } from "@/lib/session";
 import { weightTrend } from "@/lib/weight-trend";
-import { areFriends } from "@/queries/friends";
-import { getWeekBounds } from "@/queries/goals";
+import { getFriendProfile } from "@/queries/friends";
 import { BackLink } from "@/components/layout/back-link";
 
 const trendCopy = {
@@ -43,55 +31,9 @@ export default async function FriendProfilePage({
   const { userId: friendId } = await params;
   const session = await requireSession();
 
-  if (!(await areFriends(session.user.id, friendId))) {
-    notFound();
-  }
-
-  const [friend, profile] = await Promise.all([
-    db.query.user.findFirst({ where: eq(user.id, friendId) }),
-    db.query.userProfiles.findFirst({
-      where: eq(userProfiles.userId, friendId),
-    }),
-  ]);
-
-  if (!friend) {
-    notFound();
-  }
-
-  const today = todayInTimeZone(profile?.timezone);
-  const { start } = getWeekBounds(today);
-  const days = Array.from({ length: 7 }, (_, i) =>
-    format(addDays(parseISO(start), i), "yyyy-MM-dd")
-  );
-
-  const [friendGoals, weekEntries, weights] = await Promise.all([
-    db.query.goals.findMany({
-      where: and(
-        eq(goals.userId, friendId),
-        eq(goals.isActive, true),
-        eq(goals.visibility, "public")
-      ),
-      with: { streak: true },
-    }),
-    db.query.goalEntries.findMany({
-      where: and(
-        eq(goalEntries.userId, friendId),
-        gte(goalEntries.date, start),
-        lte(goalEntries.date, today)
-      ),
-    }),
-    profile?.weightVisibility === "public"
-      ? db.query.weightEntries.findMany({
-          where: and(
-            eq(weightEntries.userId, friendId),
-            gte(
-              weightEntries.date,
-              format(subDays(parseISO(today), 13), "yyyy-MM-dd")
-            )
-          ),
-        })
-      : Promise.resolve([]),
-  ]);
+  const data = await getFriendProfile(session.user.id, friendId);
+  if (!data) notFound();
+  const { friend, today, days, friendGoals, weekEntries, weights } = data;
 
   const done = new Set(
     weekEntries.filter((e) => e.completed).map((e) => `${e.goalId}:${e.date}`)

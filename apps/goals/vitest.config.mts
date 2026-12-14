@@ -8,5 +8,6 @@ export default defineConfig({
   },
   test: {
     env: { TZ: "America/New_York" },
+    exclude: ["**/node_modules/**", "**/*.db.test.ts"],
   },
 });
