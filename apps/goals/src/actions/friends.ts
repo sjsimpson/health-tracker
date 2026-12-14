@@ -6,8 +6,12 @@ import { and, eq, or } from "drizzle-orm";
 
 import { db } from "@repo/db";
 import { friendships } from "@repo/db/schema";
+
 import { authedAction } from "@/lib/safe-action";
-import { searchUsers as searchUsersQuery } from "@/queries/friends";
+import {
+  friendshipBetween,
+  searchUsers as searchUsersQuery,
+} from "@/queries/friends";
 import {
   removeFriendSchema,
   respondFriendRequestSchema,
@@ -24,16 +28,7 @@ export const sendFriendRequest = authedAction
 
     // Check for existing friendship
     const existing = await db.query.friendships.findFirst({
-      where: or(
-        and(
-          eq(friendships.requesterId, ctx.userId),
-          eq(friendships.addresseeId, parsedInput.addresseeId)
-        ),
-        and(
-          eq(friendships.requesterId, parsedInput.addresseeId),
-          eq(friendships.addresseeId, ctx.userId)
-        )
-      ),
+      where: friendshipBetween(ctx.userId, parsedInput.addresseeId),
     });
 
     if (existing) {

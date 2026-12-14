@@ -93,20 +93,18 @@ export async function getFriendIds(userId: string): Promise<string[]> {
   );
 }
 
+export function friendshipBetween(a: string, b: string) {
+  return or(
+    and(eq(friendships.requesterId, a), eq(friendships.addresseeId, b)),
+    and(eq(friendships.requesterId, b), eq(friendships.addresseeId, a))
+  );
+}
+
 export async function areFriends(userId: string, otherId: string) {
   const row = await db.query.friendships.findFirst({
     where: and(
       eq(friendships.status, "accepted"),
-      or(
-        and(
-          eq(friendships.requesterId, userId),
-          eq(friendships.addresseeId, otherId)
-        ),
-        and(
-          eq(friendships.requesterId, otherId),
-          eq(friendships.addresseeId, userId)
-        )
-      )
+      friendshipBetween(userId, otherId)
     ),
   });
   return row !== undefined;
@@ -178,4 +176,26 @@ export async function getFriendsDayProgress(
         })),
     }))
     .filter((f) => f.goals.length > 0);
+}
+
+export async function getInviter(userId: string, inviterId: string) {
+  if (inviterId === userId) return null;
+  const inviter = await db.query.user.findFirst({
+    where: eq(user.id, inviterId),
+    columns: { id: true, name: true },
+  });
+  if (!inviter) return null;
+  const existing = await db.query.friendships.findFirst({
+    where: friendshipBetween(userId, inviterId),
+    columns: { status: true },
+  });
+  if (existing?.status === "rejected") return null;
+  return {
+    ...inviter,
+    status: !existing
+      ? ("none" as const)
+      : existing.status === "accepted"
+        ? ("friends" as const)
+        : ("pending" as const),
+  };
 }

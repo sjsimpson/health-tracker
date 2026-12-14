@@ -26,7 +26,7 @@ const starters = [
   { label: "Reading · daily", goal: { type: "Reading", daysPerWeek: 7 } },
 ];
 
-export function StarterGoals() {
+export function StarterGoals({ userId }: { userId: string }) {
   const [pending, startTransition] = useTransition();
 
   function add(starter: (typeof starters)[number]) {
@@ -39,6 +39,16 @@ export function StarterGoals() {
       if (result?.data) toast(`${type} added. Check it off today.`);
       else toast(`Couldn't add ${type}. Try again in a moment.`);
     });
+  }
+
+  async function copyInvite() {
+    const link = `${window.location.origin}/friends?add=${userId}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast("Invite link copied. Send it to a friend.");
+    } catch {
+      toast(`Couldn't copy. Your invite link: ${link}`);
+    }
   }
 
   return (
@@ -71,9 +81,13 @@ export function StarterGoals() {
         <Link href="/goals/new" className="text-sun font-semibold">
           Something else ›
         </Link>
-        <Link href="/friends" className="font-semibold">
-          Invite a friend ›
-        </Link>
+        <button
+          type="button"
+          onClick={copyInvite}
+          className="touch-target relative font-semibold"
+        >
+          Copy invite link ›
+        </button>
       </div>
     </Card>
   );

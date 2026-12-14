@@ -4,12 +4,14 @@ import { PageHeader } from "@repo/ui/components/page-header";
 import { requireSession } from "@/lib/session";
 import {
   getFriends,
+  getInviter,
   getPendingRequests,
   getSentRequests,
 } from "@/queries/friends";
 import { AddFriendDialog } from "@/components/friends/add-friend-dialog";
 import { FriendCard } from "@/components/friends/friend-card";
 import { FriendRequestCard } from "@/components/friends/friend-request-card";
+import { InviteCard } from "@/components/friends/invite-card";
 
 function Section({
   label,
@@ -26,14 +28,20 @@ function Section({
   );
 }
 
-export default async function FriendsPage() {
+export default async function FriendsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
   const session = await requireSession();
   const userId = session.user.id;
+  const { add } = await searchParams;
 
-  const [friends, pendingRequests, sentRequests] = await Promise.all([
+  const [friends, pendingRequests, sentRequests, inviter] = await Promise.all([
     getFriends(userId),
     getPendingRequests(userId),
     getSentRequests(userId),
+    add ? getInviter(userId, add) : null,
   ]);
 
   return (
@@ -45,6 +53,8 @@ export default async function FriendsPage() {
         title="Friends"
         actions={<AddFriendDialog />}
       />
+
+      {inviter && <InviteCard inviter={inviter} />}
 
       {pendingRequests.length > 0 && (
         <Section label="Requests">

@@ -19,9 +19,11 @@ import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 
 import { signIn } from "@/lib/auth-client";
+import { useNextPath, withNext } from "@/lib/next-path";
 
 export default function LoginPage() {
   const router = useRouter();
+  const next = useNextPath();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -39,12 +41,12 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(next);
     },
   });
 
   async function handleGoogleSignIn() {
-    await signIn.social({ provider: "google", callbackURL: "/dashboard" });
+    await signIn.social({ provider: "google", callbackURL: next });
   }
 
   return (
@@ -119,7 +121,10 @@ export default function LoginPage() {
       <CardFooter className="justify-center">
         <p className="text-muted-foreground text-sm">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-primary underline">
+          <Link
+            href={withNext("/register", next)}
+            className="text-primary underline"
+          >
             Sign up
           </Link>
         </p>

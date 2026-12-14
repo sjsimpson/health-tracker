@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db } from "@repo/db";
 
-import { getFriendsDayProgress } from "./friends";
+import { getFriendsDayProgress, getInviter } from "./friends";
 
 vi.mock("@repo/db", () => ({
   db: {
     query: {
-      friendships: { findMany: vi.fn() },
+      friendships: { findMany: vi.fn(), findFirst: vi.fn() },
+      user: { findFirst: vi.fn() },
       goals: { findMany: vi.fn() },
       userProfiles: { findMany: vi.fn() },
       goalEntries: { findMany: vi.fn() },
@@ -129,5 +130,29 @@ describe("getFriendsDayProgress", () => {
 
     await expect(getFriendsDayProgress("me")).resolves.toEqual([]);
     expect(q.goals.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("getInviter", () => {
+  it("ignores your own link and unknown users", async () => {
+    expect(await getInviter("me", "me")).toBeNull();
+    q.user.findFirst.mockResolvedValue(undefined);
+    expect(await getInviter("me", "ghost")).toBeNull();
+  });
+
+  it("says whether you're already friends or have a request between you", async () => {
+    q.user.findFirst.mockResolvedValue({ id: "alex", name: "Alex" } as never);
+    q.friendships.findFirst.mockResolvedValue(undefined);
+    expect((await getInviter("me", "alex"))?.status).toBe("none");
+    q.friendships.findFirst.mockResolvedValue({ status: "pending" } as never);
+    expect((await getInviter("me", "alex"))?.status).toBe("pending");
+    q.friendships.findFirst.mockResolvedValue({ status: "accepted" } as never);
+    expect((await getInviter("me", "alex"))?.status).toBe("friends");
+  });
+
+  it("shows no invite once a request between you was declined", async () => {
+    q.user.findFirst.mockResolvedValue({ id: "alex", name: "Alex" } as never);
+    q.friendships.findFirst.mockResolvedValue({ status: "rejected" } as never);
+    expect(await getInviter("me", "alex")).toBeNull();
   });
 });
