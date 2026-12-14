@@ -33,6 +33,10 @@ import { createGoal } from "@/actions/goals";
 
 const OTHER = "__other__";
 
+function resolveGoalType(selectedType: string, customType: string) {
+  return selectedType === OTHER ? customType.trim() : selectedType;
+}
+
 export function GoalForm() {
   const router = useRouter();
   const { execute, isPending } = useAction(createGoal, {
@@ -51,10 +55,7 @@ export function GoalForm() {
       visibility: "private" as "private" | "public",
     },
     onSubmit: ({ value }) => {
-      const goalType =
-        value.selectedType === OTHER
-          ? value.customType.trim()
-          : value.selectedType;
+      const goalType = resolveGoalType(value.selectedType, value.customType);
       if (!goalType) return;
       execute({
         type: goalType,
@@ -83,9 +84,10 @@ export function GoalForm() {
           <form.Field name="selectedType">
             {(field) => {
               const isOther = field.state.value === OTHER;
-              const goalType = isOther
-                ? (form.getFieldValue("customType")?.trim() ?? "")
-                : field.state.value;
+              const goalType = resolveGoalType(
+                field.state.value,
+                form.getFieldValue("customType") ?? ""
+              );
               const availableUnits = getUnitsForGoalType(goalType);
               const goalTypeItems = [
                 ...knownGoalTypes.map((t) => ({ label: t, value: t })),
@@ -335,22 +337,21 @@ export function GoalForm() {
 
           <form.Subscribe
             selector={(state) =>
-              state.values.selectedType === OTHER
-                ? state.values.customType.trim()
-                : state.values.selectedType
+              resolveGoalType(
+                state.values.selectedType,
+                state.values.customType
+              )
             }
           >
-            {(goalType) => {
-              return (
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isPending || !goalType}
-                >
-                  {isPending ? "Creating..." : "Create Goal"}
-                </Button>
-              );
-            }}
+            {(goalType) => (
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isPending || !goalType}
+              >
+                {isPending ? "Creating..." : "Create Goal"}
+              </Button>
+            )}
           </form.Subscribe>
         </form>
       </CardContent>
