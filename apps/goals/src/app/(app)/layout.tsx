@@ -1,8 +1,4 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-
-import { auth } from "@repo/auth";
-
+import { requireSession } from "@/lib/session";
 import { AppNav } from "@/components/layout/app-nav";
 
 export default async function AppLayout({
@@ -10,11 +6,7 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session) {
-    redirect("/login");
-  }
+  await requireSession();
 
   return (
     <div className="bg-dots flex min-h-full flex-1 flex-col">

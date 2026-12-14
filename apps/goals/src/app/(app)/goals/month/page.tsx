@@ -1,9 +1,7 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 
 import { addMonths, format, parseISO, subMonths } from "date-fns";
 
-import { auth } from "@repo/auth";
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 import { cn } from "@repo/ui/lib/utils";
@@ -15,6 +13,7 @@ import {
   perfectDays,
   toMonthGoal,
 } from "@/lib/month";
+import { requireSession } from "@/lib/session";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { BackLink } from "@/components/layout/back-link";
@@ -60,8 +59,8 @@ export default async function MonthPage({
 }: {
   searchParams: Promise<{ m?: string }>;
 }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session!.user.id;
+  const session = await requireSession();
+  const userId = session.user.id;
   const today = await getUserToday(userId);
   const profile = await getProfile(userId);
   const current = today.slice(0, 7);

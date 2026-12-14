@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import {
@@ -9,7 +8,6 @@ import {
 import { addDays, format, parseISO, subDays } from "date-fns";
 import { and, eq, gte, lte } from "drizzle-orm";
 
-import { auth } from "@repo/auth";
 import { db } from "@repo/db";
 import {
   goalEntries,
@@ -25,6 +23,7 @@ import { PageHeader } from "@repo/ui/components/page-header";
 import { todayInTimeZone } from "@/lib/dates";
 import { goalColor } from "@/lib/goal-colors";
 import { liveStreak, targetLabel } from "@/lib/goal-stats";
+import { requireSession } from "@/lib/session";
 import { weightTrend } from "@/lib/weight-trend";
 import { areFriends } from "@/queries/friends";
 import { getWeekBounds } from "@/queries/goals";
@@ -42,9 +41,9 @@ export default async function FriendProfilePage({
   params: Promise<{ userId: string }>;
 }) {
   const { userId: friendId } = await params;
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await requireSession();
 
-  if (!(await areFriends(session!.user.id, friendId))) {
+  if (!(await areFriends(session.user.id, friendId))) {
     notFound();
   }
 

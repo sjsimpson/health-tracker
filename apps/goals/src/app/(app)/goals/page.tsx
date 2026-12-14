@@ -1,9 +1,7 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 
 import { format, parseISO, subDays } from "date-fns";
 
-import { auth } from "@repo/auth";
 import { Block } from "@repo/ui/components/block";
 import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
@@ -24,6 +22,7 @@ import {
   perfectDays,
   toMonthGoal,
 } from "@/lib/month";
+import { requireSession } from "@/lib/session";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { StarterGoals } from "@/components/goals/starter-goals";
@@ -31,8 +30,8 @@ import { StarterGoals } from "@/components/goals/starter-goals";
 const RECENT_DAYS = 14;
 
 export default async function GoalsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session!.user.id;
+  const session = await requireSession();
+  const userId = session.user.id;
   const today = await getUserToday(userId);
   const profile = await getProfile(userId);
   const month = today.slice(0, 7);

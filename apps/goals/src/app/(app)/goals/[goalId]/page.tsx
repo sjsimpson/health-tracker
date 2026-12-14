@@ -1,10 +1,8 @@
-import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { format, parseISO } from "date-fns";
 
-import { auth } from "@repo/auth";
 import { Card } from "@repo/ui/components/card";
 import {
   Collapsible,
@@ -24,6 +22,7 @@ import {
 import { goalColor } from "@/lib/goal-colors";
 import { hitRate, liveStreak, targetLabel } from "@/lib/goal-stats";
 import { toMonthGoal } from "@/lib/month";
+import { requireSession } from "@/lib/session";
 import {
   getAllGoalEntries,
   getGoalById,
@@ -79,8 +78,8 @@ export default async function GoalDetailPage({
   params: Promise<{ goalId: string }>;
 }) {
   const { goalId } = await params;
-  const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session!.user.id;
+  const session = await requireSession();
+  const userId = session.user.id;
   const [goal, today, profile] = await Promise.all([
     getGoalById(goalId, userId),
     getUserToday(userId),

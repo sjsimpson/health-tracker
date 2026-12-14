@@ -1,6 +1,3 @@
-import { headers } from "next/headers";
-
-import { auth } from "@repo/auth";
 import {
   Card,
   CardContent,
@@ -9,10 +6,11 @@ import {
 } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
+import { requireSession } from "@/lib/session";
 import { BackLink } from "@/components/layout/back-link";
 
 export default async function SettingsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await requireSession();
 
   return (
     <div className="mx-auto max-w-md space-y-6">
@@ -28,11 +26,11 @@ export default async function SettingsPage() {
         <CardContent className="space-y-2">
           <div>
             <p className="text-muted-foreground text-sm">Email</p>
-            <p className="text-sm font-medium">{session!.user.email}</p>
+            <p className="text-sm font-medium">{session.user.email}</p>
           </div>
           <div>
             <p className="text-muted-foreground text-sm">Name</p>
-            <p className="text-sm font-medium">{session!.user.name}</p>
+            <p className="text-sm font-medium">{session.user.name}</p>
           </div>
         </CardContent>
       </Card>

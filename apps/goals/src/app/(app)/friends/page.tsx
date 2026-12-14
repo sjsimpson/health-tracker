@@ -1,9 +1,7 @@
-import { headers } from "next/headers";
-
-import { auth } from "@repo/auth";
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
+import { requireSession } from "@/lib/session";
 import {
   getFriends,
   getPendingRequests,
@@ -29,8 +27,8 @@ function Section({
 }
 
 export default async function FriendsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session!.user.id;
+  const session = await requireSession();
+  const userId = session.user.id;
 
   const [friends, pendingRequests, sentRequests] = await Promise.all([
     getFriends(userId),

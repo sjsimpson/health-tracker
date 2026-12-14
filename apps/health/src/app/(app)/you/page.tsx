@@ -1,13 +1,11 @@
-import { headers } from "next/headers";
-
-import { auth } from "@repo/auth";
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 
+import { requireSession } from "@/lib/session";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 
 export default async function YouPage() {
-  const session = (await auth.api.getSession({ headers: await headers() }))!;
+  const session = await requireSession();
 
   return (
     <div className="space-y-4">

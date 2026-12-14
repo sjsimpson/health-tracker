@@ -1,14 +1,13 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
 
 import { format, parseISO, subDays } from "date-fns";
 
-import { auth } from "@repo/auth";
 import { Card } from "@repo/ui/components/card";
 import { PageHeader } from "@repo/ui/components/page-header";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
 import { formatDateLine } from "@/lib/dates";
+import { requireSession } from "@/lib/session";
 import { dailyLine, perfectDayStreak } from "@/lib/today";
 import { getFriendsDayProgress } from "@/queries/friends";
 import {
@@ -97,8 +96,8 @@ async function FriendsSection({ userId }: { userId: string }) {
 }
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session!.user.id;
+  const session = await requireSession();
+  const userId = session.user.id;
   const todayStr = await getUserToday(userId);
   const profile = await getProfile(userId);
 
