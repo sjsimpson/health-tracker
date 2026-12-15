@@ -4,6 +4,7 @@
     "build": {
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env.local"],
       "env": [
+        "FREMO_*",
         "DATABASE_URL",
         "BETTER_AUTH_*",
         "GOOGLE_*",

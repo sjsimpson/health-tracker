@@ -6,7 +6,11 @@ import * as schema from "@repo/db/schema";
 
 import { timeZoneFromCookie } from "./time-zone";
 
+const env = process.env;
+
 export const auth = betterAuth({
+  secret: env.FREMO_AUTH_SECRET ?? env.BETTER_AUTH_SECRET,
+  baseURL: env.FREMO_AUTH_URL ?? env.BETTER_AUTH_URL,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -28,19 +32,20 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: process.env.AUTH_TRUSTED_ORIGINS?.split(","),
-  advanced: process.env.AUTH_COOKIE_DOMAIN
+  trustedOrigins: env.FREMO_AUTH_TRUSTED_ORIGINS?.split(","),
+  advanced: env.FREMO_AUTH_COOKIE_DOMAIN
     ? {
         crossSubDomainCookies: {
           enabled: true,
-          domain: process.env.AUTH_COOKIE_DOMAIN,
+          domain: env.FREMO_AUTH_COOKIE_DOMAIN,
         },
       }
     : undefined,
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: (env.FREMO_GOOGLE_CLIENT_ID ?? env.GOOGLE_CLIENT_ID)!,
+      clientSecret: (env.FREMO_GOOGLE_CLIENT_SECRET ??
+        env.GOOGLE_CLIENT_SECRET)!,
     },
   },
 });
