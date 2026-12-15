@@ -9,7 +9,7 @@ import { timeZoneFromCookie } from "./time-zone";
 const env = process.env;
 
 export const auth = betterAuth({
-  secret: env.FREMO_AUTH_SECRET,
+  secret: env.FREMO_BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
