@@ -1,11 +1,8 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-import { databaseUrl } from "./env";
 import * as schema from "./schema";
 
-export { databaseUrl };
-
-const client = postgres(databaseUrl()!);
+const client = postgres(process.env.FREMO_DATABASE_URL!);
 
 export const db = drizzle(client, { schema });

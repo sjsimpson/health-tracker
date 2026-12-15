@@ -20,9 +20,9 @@ pnpm db:seed           # optional test users
 pnpm dev
 ```
 
-Environment lives in one `.env.local` at the repo root (`FREMO_DATABASE_URL`, `FREMO_AUTH_SECRET`, `FREMO_AUTH_URL`, `FREMO_GOOGLE_CLIENT_ID`, `FREMO_GOOGLE_CLIENT_SECRET`). Next loads it through `@next/env`, drizzle-kit through `process.loadEnvFile`, the seed script through `tsx --env-file`.
+Environment lives in one `.env.local` at the repo root (`FREMO_DATABASE_URL`, `FREMO_AUTH_SECRET`, `FREMO_GOOGLE_CLIENT_ID`, `FREMO_GOOGLE_CLIENT_SECRET`, and `BETTER_AUTH_URL`, which differs per app). Next loads it through `@next/env`, drizzle-kit through `process.loadEnvFile`, the seed script through `tsx --env-file`.
 
-Health signs in against its own origin (`FREMO_HEALTH_URL`, default `http://localhost:3001` in dev). For one login across subdomains in prod, set `FREMO_AUTH_COOKIE_DOMAIN` (e.g. `.fremo.app`) and `FREMO_AUTH_TRUSTED_ORIGINS` (comma-separated app URLs) on both projects.
+Health signs in against its own origin (`HEALTH_URL`, default `http://localhost:3001` in dev). For one login across subdomains in prod, set `FREMO_AUTH_COOKIE_DOMAIN` (e.g. `.fremo.app`) and `FREMO_AUTH_TRUSTED_ORIGINS` (comma-separated app URLs) on both projects.
 
 Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`, `pnpm db:generate`, `pnpm format`.
 
