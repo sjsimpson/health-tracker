@@ -96,6 +96,7 @@ export default async function GoalDetailPage({
   }
 
   const isNumeric = goal.targetValue !== null;
+  const stretchWeekly = !isNumeric;
   const target = Number(goal.targetValue);
   const color = goalColor(goal.type);
   const monthGoal = toMonthGoal(goal, profile?.timezone);
@@ -197,7 +198,7 @@ export default async function GoalDetailPage({
       <div
         className={cn(
           "space-y-4 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0",
-          isNumeric ? "xl:items-start" : "xl:items-stretch"
+          stretchWeekly ? "xl:items-stretch" : "xl:items-start"
         )}
       >
         <Card className="gap-2 px-3 py-3">
@@ -210,7 +211,9 @@ export default async function GoalDetailPage({
           />
         </Card>
 
-        <div className="space-y-4 xl:flex xl:flex-col">
+        <div
+          className={cn("space-y-4", stretchWeekly && "xl:flex xl:flex-col")}
+        >
           {isNumeric && (
             <SectionCard
               label={`Last 12 weeks vs ${goal.targetDirection === "under" ? "≤" : "≥"} ${target.toLocaleString("en-US")}${goal.unit ? ` ${goal.unit}` : ""}`}
@@ -224,13 +227,18 @@ export default async function GoalDetailPage({
             </SectionCard>
           )}
 
-          <SectionCard label="Days hit per week" className="xl:flex-1">
+          <SectionCard
+            label="Days hit per week"
+            className={stretchWeekly ? "xl:flex-1" : undefined}
+          >
             <WeeklyHitsChart
               weeks={chartData.weeks}
               daysPerWeek={goal.daysPerWeek}
               color={color}
               className={
-                isNumeric ? undefined : "xl:h-auto xl:min-h-[150px] xl:flex-1"
+                stretchWeekly
+                  ? "xl:h-auto xl:min-h-[150px] xl:flex-1"
+                  : undefined
               }
             />
           </SectionCard>
