@@ -14,6 +14,7 @@ import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
 
 import { todayInTimeZone } from "@/lib/dates";
+import { archiveTime } from "@/lib/month";
 import type { WeekStart } from "@/lib/week";
 
 export function getWeekBounds(dateStr: string, weekStartsOn: WeekStart) {
@@ -351,7 +352,7 @@ export async function getCalendarData(
   const goalArchivedDates = new Map(
     userGoals
       .filter((g) => !g.isActive)
-      .map((g) => [g.id, todayInTimeZone(timeZone, g.updatedAt)])
+      .map((g) => [g.id, todayInTimeZone(timeZone, archiveTime(g))])
   );
 
   for (

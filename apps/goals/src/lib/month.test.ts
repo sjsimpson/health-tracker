@@ -117,9 +117,24 @@ describe("toMonthGoal", () => {
     type: "Gym",
     createdAt: new Date("2026-11-10T03:00:00Z"),
     updatedAt: new Date("2026-11-20T03:00:00Z"),
+    archivedAt: null,
   };
 
-  it("dates an archived goal's start and end in the user's zone", () => {
+  it("ends an archived goal on its archive date, not a later edit", () => {
+    expect(
+      toMonthGoal(
+        {
+          ...goal,
+          isActive: false,
+          archivedAt: new Date("2026-11-15T18:00:00Z"),
+          updatedAt: new Date("2026-11-25T18:00:00Z"),
+        },
+        "UTC"
+      ).archivedOn
+    ).toBe("2026-11-15");
+  });
+
+  it("falls back to the last update for goals archived before archived_at", () => {
     expect(
       toMonthGoal({ ...goal, isActive: false }, "America/Los_Angeles")
     ).toMatchObject({ createdOn: "2026-11-09", archivedOn: "2026-11-19" });

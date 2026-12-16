@@ -78,6 +78,9 @@ export const updateGoal = authedAction
     }
     if (updates.isActive !== undefined) {
       setValues.isActive = updates.isActive;
+      if (updates.isActive !== existing.isActive) {
+        setValues.archivedAt = updates.isActive ? null : new Date();
+      }
     }
 
     const [updated] = await db
