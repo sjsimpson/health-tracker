@@ -14,7 +14,7 @@ export default async function GoalsBrowseLayout({
   return (
     <div
       data-wide
-      className="flex flex-col gap-4 xl:items-start xl:gap-8 xl:has-[[data-goal-list]]:grid xl:has-[[data-goal-list]]:grid-cols-[340px_minmax(0,1fr)]"
+      className="flex flex-col gap-4 xl:gap-8 xl:has-[[data-goal-list]]:grid xl:has-[[data-goal-list]]:grid-cols-[340px_minmax(0,1fr)] xl:has-[[data-goal-list]]:items-start"
     >
       <GoalListPane>
         <Suspense fallback={null}>
