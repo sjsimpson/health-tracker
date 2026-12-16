@@ -38,6 +38,7 @@ export default async function GoalsPage() {
   return (
     <div className="space-y-4">
       <PageHeader
+        className={goals.length > 0 ? "xl:hidden" : undefined}
         eyebrow={`${active.length} active · ${archived.length} archived`}
         title="Goals"
         actions={
@@ -91,26 +92,26 @@ export default async function GoalsPage() {
       )}
 
       {goals.length > 0 && (
-        <Card className="hidden gap-3 px-4 py-3.5 xl:flex">
-          <div className="flex items-baseline justify-between">
-            <h2 className="title-wide text-xl">
-              {format(parseISO(today), "MMMM")}
-            </h2>
-            <Link
-              href="/goals/month"
-              className="label-mono text-ink-3 hover:text-foreground text-[9.5px]"
-            >
-              Month view ›
-            </Link>
-          </div>
-          <MonthTracker
-            grid={grid}
-            today={today}
-            weekStartsOn={weekStartOf(profile)}
-            fit
+        <div className="hidden space-y-4 xl:block">
+          <PageHeader
+            eyebrow={`${perfect} perfect day${perfect === 1 ? "" : "s"}`}
+            title={format(parseISO(today), "MMMM")}
+            actions={
+              <Button variant="header" render={<Link href="/goals/month" />}>
+                Month view
+              </Button>
+            }
           />
-          <MonthLegend />
-        </Card>
+          <Card className="gap-3 px-4 py-3.5">
+            <MonthTracker
+              grid={grid}
+              today={today}
+              weekStartsOn={weekStartOf(profile)}
+              fit
+            />
+            <MonthLegend />
+          </Card>
+        </div>
       )}
 
       {goals.length === 0 && <StarterGoals userId={userId} />}
