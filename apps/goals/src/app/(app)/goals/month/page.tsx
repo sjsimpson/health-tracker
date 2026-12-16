@@ -104,7 +104,7 @@ export default async function MonthPage({
           </span>
         }
       />
-      <Card className="gap-3 px-3 py-3 md:mx-[calc((100%-min(100vw-3rem,1000px))/2)] md:px-5">
+      <Card className="gap-3 px-3 py-3 md:px-5">
         {grid.rows.length === 0 ? (
           <p className="text-muted-foreground py-6 text-center text-sm">
             No goals this month. The page is all yours.
