@@ -39,51 +39,59 @@ beforeEach(() => {
 });
 
 describe("getWeekBounds", () => {
+  it("runs Sunday to Saturday when the week starts on Sunday", () => {
+    expect(getWeekBounds("2026-12-03", 0)).toEqual({
+      start: "2026-11-29",
+      end: "2026-12-05",
+    });
+    expect(getWeekBounds("2026-12-06", 0).start).toBe("2026-12-06");
+  });
+
   it("runs Monday to Sunday", () => {
-    expect(getWeekBounds("2026-12-03")).toEqual({
+    expect(getWeekBounds("2026-12-03", 1)).toEqual({
       start: "2026-11-30",
       end: "2026-12-06",
     });
   });
 
   it("keeps a Sunday in the week that started the Monday before", () => {
-    expect(getWeekBounds("2026-12-06")).toEqual({
+    expect(getWeekBounds("2026-12-06", 1)).toEqual({
       start: "2026-11-30",
       end: "2026-12-06",
     });
   });
 
   it("spans a month boundary", () => {
-    expect(getWeekBounds("2026-10-01")).toEqual({
+    expect(getWeekBounds("2026-10-01", 1)).toEqual({
       start: "2026-09-28",
       end: "2026-10-04",
     });
   });
 
   it("spans a year boundary", () => {
-    expect(getWeekBounds("2027-01-01")).toEqual({
+    expect(getWeekBounds("2027-01-01", 1)).toEqual({
       start: "2026-12-28",
       end: "2027-01-03",
     });
   });
 
   it("is unaffected by the spring DST change", () => {
-    expect(getWeekBounds("2026-03-08")).toEqual({
+    expect(getWeekBounds("2026-03-08", 1)).toEqual({
       start: "2026-03-02",
       end: "2026-03-08",
     });
-    expect(getWeekBounds("2026-03-09")).toEqual({
+    expect(getWeekBounds("2026-03-09", 1)).toEqual({
       start: "2026-03-09",
       end: "2026-03-15",
     });
   });
 
   it("is unaffected by the fall DST change", () => {
-    expect(getWeekBounds("2026-11-01")).toEqual({
+    expect(getWeekBounds("2026-11-01", 1)).toEqual({
       start: "2026-10-26",
       end: "2026-11-01",
     });
-    expect(getWeekBounds("2026-11-02")).toEqual({
+    expect(getWeekBounds("2026-11-02", 1)).toEqual({
       start: "2026-11-02",
       end: "2026-11-08",
     });
@@ -170,9 +178,20 @@ describe("calculateCurrentStreak", () => {
 });
 
 describe("getGoalChartData", () => {
+  it("groups Sunday-start weeks from a Sunday", async () => {
+    entries([{ date: "2026-11-29" }]);
+    const data = await getGoalChartData("g1", "2026-12-03", 3, 0, null, 2);
+    expect(data.days[0].date).toBe("2026-11-22");
+    expect(data.weeks.map((w) => w.weekStart)).toEqual([
+      "2026-11-22",
+      "2026-11-29",
+    ]);
+    expect(data.weeks[1].daysCompleted).toBe(1);
+  });
+
   it("starts on a Monday so the oldest week is whole", async () => {
     entries([]);
-    const data = await getGoalChartData("g1", "2026-12-03", 3, null, 2);
+    const data = await getGoalChartData("g1", "2026-12-03", 3, 1, null, 2);
     expect(data.days[0].date).toBe("2026-11-23");
     expect(data.days.at(-1)?.date).toBe("2026-12-03");
     expect(data.weeks.map((w) => w.weekStart)).toEqual([
@@ -183,7 +202,7 @@ describe("getGoalChartData", () => {
 
   it("counts the oldest week's Monday hit on a Monday", async () => {
     entries([{ date: "2026-11-23" }]);
-    const data = await getGoalChartData("g1", "2026-11-30", 3, null, 2);
+    const data = await getGoalChartData("g1", "2026-11-30", 3, 1, null, 2);
     expect(data.weeks).toHaveLength(2);
     expect(data.weeks[0]).toMatchObject({
       weekStart: "2026-11-23",
@@ -197,7 +216,7 @@ describe("getGoalChartData", () => {
       { date: "2026-12-02" },
       { date: "2026-11-24" },
     ]);
-    const data = await getGoalChartData("g1", "2026-12-03", 2, null, 2);
+    const data = await getGoalChartData("g1", "2026-12-03", 2, 1, null, 2);
     const byStart = Object.fromEntries(data.weeks.map((w) => [w.weekStart, w]));
     expect(byStart["2026-11-30"]).toMatchObject({
       daysCompleted: 2,
@@ -217,7 +236,7 @@ describe("getGoalChartData", () => {
       { date: "2026-12-01", value: "4000", completed: false },
       { date: "2026-12-02", value: "9000", completed: true },
     ]);
-    const data = await getGoalChartData("g1", "2026-12-03", 2, 8000, 1);
+    const data = await getGoalChartData("g1", "2026-12-03", 2, 1, 8000, 1);
     expect(data.weeks.find((w) => w.weekStart === "2026-11-30")).toMatchObject({
       daysCompleted: 1,
       metGoal: false,
@@ -230,20 +249,20 @@ describe("getGoalChartData", () => {
 
   it("carries numeric values and the target onto days", async () => {
     entries([{ date: "2026-12-03", value: "7500" }]);
-    const data = await getGoalChartData("g1", "2026-12-03", 3, 8000, 1);
+    const data = await getGoalChartData("g1", "2026-12-03", 3, 1, 8000, 1);
     expect(data.days.at(-1)).toMatchObject({ value: 7500, targetValue: 8000 });
     expect(data.days[0]).toMatchObject({ value: null, completed: false });
   });
 
   it("groups weeks into months by the week's Monday", async () => {
     entries([]);
-    const data = await getGoalChartData("g1", "2026-12-03", 3, null, 6);
+    const data = await getGoalChartData("g1", "2026-12-03", 3, 1, null, 6);
     expect(data.months.map((m) => m.monthLabel)).toEqual(["10/26", "11/26"]);
   });
 
   it("has one entry per date across the fall DST change", async () => {
     entries([]);
-    const data = await getGoalChartData("g1", "2026-11-03", 3, null, 2);
+    const data = await getGoalChartData("g1", "2026-11-03", 3, 1, null, 2);
     expect(data.days.map((d) => d.date)).toEqual([
       "2026-10-26",
       "2026-10-27",

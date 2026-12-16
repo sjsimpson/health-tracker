@@ -13,6 +13,7 @@ import {
 
 import { todayInTimeZone } from "@/lib/dates";
 import { liveStreak } from "@/lib/goal-stats";
+import { weekStartOf } from "@/lib/week";
 import { getWeekBounds } from "@/queries/goals";
 
 export async function getFriends(userId: string) {
@@ -216,7 +217,7 @@ export async function getFriendProfile(viewerId: string, friendId: string) {
   if (!friend) return null;
 
   const today = todayInTimeZone(profile?.timezone);
-  const { start } = getWeekBounds(today);
+  const { start } = getWeekBounds(today, weekStartOf(profile));
   const days = Array.from({ length: 7 }, (_, i) =>
     format(addDays(parseISO(start), i), "yyyy-MM-dd")
   );

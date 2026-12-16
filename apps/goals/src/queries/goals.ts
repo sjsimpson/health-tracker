@@ -14,12 +14,13 @@ import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
 
 import { todayInTimeZone } from "@/lib/dates";
+import type { WeekStart } from "@/lib/week";
 
-export function getWeekBounds(dateStr: string) {
+export function getWeekBounds(dateStr: string, weekStartsOn: WeekStart) {
   const date = parseISO(dateStr);
   return {
-    start: format(startOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
-    end: format(endOfWeek(date, { weekStartsOn: 1 }), "yyyy-MM-dd"),
+    start: format(startOfWeek(date, { weekStartsOn }), "yyyy-MM-dd"),
+    end: format(endOfWeek(date, { weekStartsOn }), "yyyy-MM-dd"),
   };
 }
 
@@ -56,8 +57,12 @@ export async function getTodayEntries(userId: string, date: string) {
   });
 }
 
-export async function getWeekEntries(userId: string, date: string) {
-  const { start, end } = getWeekBounds(date);
+export async function getWeekEntries(
+  userId: string,
+  date: string,
+  weekStartsOn: WeekStart
+) {
+  const { start, end } = getWeekBounds(date, weekStartsOn);
   return db.query.goalEntries.findMany({
     where: and(
       eq(goalEntries.userId, userId),
@@ -69,7 +74,8 @@ export async function getWeekEntries(userId: string, date: string) {
 
 export async function getUserGoalsWithTodayStatus(
   userId: string,
-  date: string
+  date: string,
+  weekStartsOn: WeekStart
 ) {
   const userGoals = await db.query.goals.findMany({
     where: and(eq(goals.userId, userId), eq(goals.isActive, true)),
@@ -82,7 +88,7 @@ export async function getUserGoalsWithTodayStatus(
   const todayEntries = await getTodayEntries(userId, date);
   const todayEntryMap = new Map(todayEntries.map((e) => [e.goalId, e]));
 
-  const weekEntries = await getWeekEntries(userId, date);
+  const weekEntries = await getWeekEntries(userId, date, weekStartsOn);
   const weekCountMap = new Map<string, number>();
   const weekEntryMap = new Map<
     string,
@@ -157,6 +163,7 @@ export async function getGoalChartData(
   goalId: string,
   today: string,
   daysPerWeek: number,
+  weekStartsOn: WeekStart,
   targetValue: number | null = null,
   weeks = 12
 ): Promise<GoalChartData> {
@@ -174,14 +181,15 @@ export async function getGoalChartData(
     { count: number; start: string; label: string }
   >();
 
-  const firstMonday = getWeekBounds(
-    format(subDays(todayDate, (weeks - 1) * 7), "yyyy-MM-dd")
+  const firstWeekStart = getWeekBounds(
+    format(subDays(todayDate, (weeks - 1) * 7), "yyyy-MM-dd"),
+    weekStartsOn
   ).start;
   const totalDays =
-    differenceInCalendarDays(todayDate, parseISO(firstMonday)) + 1;
+    differenceInCalendarDays(todayDate, parseISO(firstWeekStart)) + 1;
   for (let daysAgo = totalDays - 1; daysAgo >= 0; daysAgo--) {
     const dateStr = format(subDays(todayDate, daysAgo), "yyyy-MM-dd");
-    const { start } = getWeekBounds(dateStr);
+    const { start } = getWeekBounds(dateStr, weekStartsOn);
     const entry = entryMap.get(dateStr);
     const completed = entry?.completed === true;
 

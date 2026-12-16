@@ -38,12 +38,17 @@ describe("todayInTimeZone", () => {
 });
 
 describe("formatDateLine", () => {
+  it("numbers Sunday-start weeks from the week holding Jan 1", () => {
+    expect(formatDateLine("2026-12-13", 0)).toBe("SUN 13 DEC · WK 51");
+    expect(formatDateLine("2026-12-27", 0)).toBe("SUN 27 DEC · WK 1");
+  });
+
   it("reads like a planner header", () => {
-    expect(formatDateLine("2026-12-01")).toBe("TUE 01 DEC · WK 49");
+    expect(formatDateLine("2026-12-01", 1)).toBe("TUE 01 DEC · WK 49");
   });
 
   it("uses the ISO week across the year boundary", () => {
-    expect(formatDateLine("2027-01-01")).toBe("FRI 01 JAN · WK 53");
-    expect(formatDateLine("2027-01-04")).toBe("MON 04 JAN · WK 1");
+    expect(formatDateLine("2027-01-01", 1)).toBe("FRI 01 JAN · WK 53");
+    expect(formatDateLine("2027-01-04", 1)).toBe("MON 04 JAN · WK 1");
   });
 });

@@ -14,6 +14,7 @@ import {
   toMonthGoal,
 } from "@/lib/month";
 import { requireSession } from "@/lib/session";
+import { weekStartOf } from "@/lib/week";
 import { getGoalsWithEntries } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
 import { BackLink } from "@/components/layout/back-link";
@@ -109,7 +110,11 @@ export default async function MonthPage({
             No goals this month. The page is all yours.
           </p>
         ) : (
-          <MonthTracker grid={grid} today={today} />
+          <MonthTracker
+            grid={grid}
+            today={today}
+            weekStartsOn={weekStartOf(profile)}
+          />
         )}
         <MonthLegend />
       </Card>

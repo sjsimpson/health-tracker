@@ -150,18 +150,24 @@ describe("dayShares", () => {
 });
 
 describe("calendarWeeks", () => {
+  it("starts each row on Sunday when the week does", () => {
+    const weeks = calendarWeeks("2026-12", 0);
+    expect(weeks[0][0]).toBe("2026-11-29");
+    expect(weeks.at(-1)!.at(-1)).toBe("2027-01-02");
+  });
+
   it("fills the first and last week from the months around it", () => {
-    const weeks = calendarWeeks("2026-12");
+    const weeks = calendarWeeks("2026-12", 1);
     expect(weeks[0][0]).toBe("2026-11-30");
     expect(weeks.at(-1)!.at(-1)).toBe("2027-01-03");
     expect(weeks.every((w) => w.length === 7)).toBe(true);
   });
 
   it("needs no filler when the month starts on a Monday", () => {
-    expect(calendarWeeks("2027-02")[0][0]).toBe("2027-02-01");
+    expect(calendarWeeks("2027-02", 1)[0][0]).toBe("2027-02-01");
   });
 
   it("covers a month that spans six weeks", () => {
-    expect(calendarWeeks("2026-08")).toHaveLength(6);
+    expect(calendarWeeks("2026-08", 1)).toHaveLength(6);
   });
 });

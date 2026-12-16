@@ -48,7 +48,7 @@ export function ProfileForm({
       timezone:
         profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
       weightUnit: profile?.weightUnit ?? "lbs",
-      weekStartsOn: String(profile?.weekStartsOn ?? 0),
+      weekStartsOn: String(profile?.weekStartsOn ?? 1),
       goalWeight: profile?.goalWeight ?? "",
       weightVisibility: profile?.weightVisibility ?? "private",
     },

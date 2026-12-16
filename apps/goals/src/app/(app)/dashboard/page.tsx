@@ -9,6 +9,7 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 import { formatDateLine } from "@/lib/dates";
 import { requireSession } from "@/lib/session";
 import { dailyLine, perfectDayStreak } from "@/lib/today";
+import { weekStartOf, type WeekStart } from "@/lib/week";
 import { getFriendsDayProgress } from "@/queries/friends";
 import {
   getCalendarData,
@@ -26,12 +27,14 @@ async function TodaySection({
   userId,
   today,
   timeZone,
+  weekStartsOn,
 }: {
   userId: string;
   today: string;
+  weekStartsOn: WeekStart;
   timeZone: string;
 }) {
-  const goals = await getUserGoalsWithTodayStatus(userId, today);
+  const goals = await getUserGoalsWithTodayStatus(userId, today, weekStartsOn);
 
   if (goals.length === 0) {
     return <StarterGoals userId={userId} />;
@@ -69,7 +72,7 @@ async function TodaySection({
       />
       <WeekCard
         goals={goals}
-        weekStart={getWeekBounds(today).start}
+        weekStart={getWeekBounds(today, weekStartsOn).start}
         today={today}
       />
       <p className="text-muted-foreground px-1 text-sm italic">
@@ -104,7 +107,10 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <DayRollover timeZone={profile!.timezone} />
-      <PageHeader eyebrow={formatDateLine(todayStr)} title="Today" />
+      <PageHeader
+        eyebrow={formatDateLine(todayStr, weekStartOf(profile))}
+        title="Today"
+      />
 
       <div className="space-y-4">
         <Suspense
@@ -120,6 +126,7 @@ export default async function DashboardPage() {
             userId={userId}
             today={todayStr}
             timeZone={profile!.timezone}
+            weekStartsOn={weekStartOf(profile)}
           />
         </Suspense>
       </div>
