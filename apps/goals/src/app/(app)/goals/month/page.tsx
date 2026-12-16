@@ -80,7 +80,7 @@ export default async function MonthPage({
   const perfect = perfectDays(grid, today);
 
   return (
-    <div className="space-y-4">
+    <div data-wide className="space-y-4">
       <PageHeader
         back={<BackLink href="/goals" label="Goals" />}
         eyebrow={`${perfect} perfect day${perfect === 1 ? "" : "s"}`}
