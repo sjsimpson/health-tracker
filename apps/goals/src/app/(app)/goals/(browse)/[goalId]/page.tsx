@@ -191,35 +191,39 @@ export default async function GoalDetailPage({
         </SectionCard>
       )}
 
-      <Card className="gap-2 px-3 py-3">
-        <GoalMonthCalendar
-          goal={history.monthGoal}
-          entries={history.byDate}
-          today={today}
-          color={color}
-          weekStartsOn={weekStartsOn}
-        />
-      </Card>
-
-      {isNumeric && (
-        <SectionCard label="Last 12 weeks vs target">
-          <TargetChart
-            days={chartData.days}
-            target={target}
-            direction={goal.targetDirection}
-            unit={goal.unit}
+      <div className="space-y-4 xl:grid xl:grid-cols-2 xl:items-start xl:gap-4 xl:space-y-0">
+        <Card className="gap-2 px-3 py-3">
+          <GoalMonthCalendar
+            goal={history.monthGoal}
+            entries={history.byDate}
+            today={today}
             color={color}
+            weekStartsOn={weekStartsOn}
           />
-        </SectionCard>
-      )}
+        </Card>
 
-      <SectionCard label="Days hit per week">
-        <WeeklyHitsChart
-          weeks={chartData.weeks}
-          daysPerWeek={goal.daysPerWeek}
-          color={color}
-        />
-      </SectionCard>
+        <div className="space-y-4">
+          {isNumeric && (
+            <SectionCard label="Last 12 weeks vs target">
+              <TargetChart
+                days={chartData.days}
+                target={target}
+                direction={goal.targetDirection}
+                unit={goal.unit}
+                color={color}
+              />
+            </SectionCard>
+          )}
+
+          <SectionCard label="Days hit per week">
+            <WeeklyHitsChart
+              weeks={chartData.weeks}
+              daysPerWeek={goal.daysPerWeek}
+              color={color}
+            />
+          </SectionCard>
+        </div>
+      </div>
 
       <Collapsible defaultOpen={false}>
         <Card className="gap-0 px-3 py-2.5">
