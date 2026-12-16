@@ -88,7 +88,12 @@ async function MonthPanel({
             Month view ›
           </Link>
         </div>
-        <MonthTracker grid={grid} today={today} weekStartsOn={weekStartsOn} />
+        <MonthTracker
+          grid={grid}
+          today={today}
+          weekStartsOn={weekStartsOn}
+          fit
+        />
         <MonthLegend />
       </Card>
       <div className="grid grid-cols-3 gap-4">
