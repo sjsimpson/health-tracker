@@ -69,7 +69,9 @@ export function TargetChart({
           tickLine={false}
           axisLine={false}
           width={48}
-          tickFormatter={(v: number) => compact.format(v)}
+          tickFormatter={(v: number) =>
+            v === target ? v.toLocaleString("en-US") : compact.format(v)
+          }
         />
         <Tooltip
           cursor={{ fill: "var(--muted)" }}
