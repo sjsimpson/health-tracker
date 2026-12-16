@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
 
-import { databaseUrl, db } from "@repo/db";
+import { db } from "@repo/db";
 import { user } from "@repo/db/schema";
 
-if (!databaseUrl()?.includes("qa_test")) {
+if (!process.env.FREMO_DATABASE_URL?.includes("qa_test")) {
   throw new Error(
     "DB tests wipe their database: run them with `pnpm test:db`, which uses the QA stack's throwaway qa_test database"
   );
