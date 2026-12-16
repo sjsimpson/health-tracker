@@ -1,18 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
-
-import { useForm } from "@tanstack/react-form";
+import { useRouter } from "next/navigation";
 
 import {
   directionOptions,
   getUnitsForGoalType,
-  type TargetDirection,
   visibilityOptions,
+  type TargetDirection,
 } from "@/types";
+import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 
-import { deleteGoal, updateGoal } from "@/actions/goals";
 import { Button } from "@repo/ui/components/button";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
@@ -26,6 +26,8 @@ import {
 } from "@repo/ui/components/select";
 import { Slider } from "@repo/ui/components/slider";
 
+import { deleteGoal, replaceGoal, updateGoal } from "@/actions/goals";
+
 type GoalData = {
   id: string;
   type: string;
@@ -35,6 +37,25 @@ type GoalData = {
   daysPerWeek: number;
   visibility: "private" | "public";
 };
+
+type GoalChanges = {
+  goalId: string;
+  targetValue: number | null;
+  targetDirection: TargetDirection | null;
+  unit: string | null;
+  daysPerWeek: number;
+  visibility: "private" | "public";
+};
+
+export function needsHistoryChoice(goal: GoalData, changes: GoalChanges) {
+  const target = goal.targetValue === null ? null : Number(goal.targetValue);
+  return (
+    target !== changes.targetValue ||
+    (changes.targetValue !== null &&
+      goal.targetDirection !== changes.targetDirection) ||
+    goal.daysPerWeek !== changes.daysPerWeek
+  );
+}
 
 export function GoalEditForm({
   goal,
@@ -54,6 +75,19 @@ export function GoalEditForm({
     },
   });
 
+  const replace = useAction(replaceGoal, {
+    onSuccess: ({ data }) => {
+      onClose();
+      if (data) router.push(`/goals/${data.goal.id}`);
+    },
+    onError: () => {
+      toast("Couldn't start a new goal. It may have changed in another tab.");
+      onClose();
+      router.refresh();
+    },
+  });
+  const [pending, setPending] = useState<GoalChanges | null>(null);
+
   const remove = useAction(deleteGoal, {
     onSuccess: () => router.push("/goals"),
   });
@@ -68,7 +102,7 @@ export function GoalEditForm({
       visibility: goal.visibility,
     },
     onSubmit: ({ value }) => {
-      update.execute({
+      const changes: GoalChanges = {
         goalId: goal.id,
         targetValue:
           value.hasTarget && value.targetValue
@@ -78,9 +112,52 @@ export function GoalEditForm({
         unit: value.hasTarget && value.unit ? value.unit : null,
         daysPerWeek: value.daysPerWeek,
         visibility: value.visibility,
-      });
+      };
+      if (needsHistoryChoice(goal, changes)) setPending(changes);
+      else update.execute(changes);
     },
   });
+
+  if (pending) {
+    const busy = update.isPending || replace.isPending;
+    return (
+      <div className="space-y-3">
+        <p className="text-sm">
+          This changes how the goal is measured. What should happen to the days
+          you&apos;ve already logged?
+        </p>
+        <Button
+          className="h-auto w-full flex-col items-start gap-0.5 py-2 text-left"
+          disabled={busy}
+          onClick={() => update.execute(pending)}
+        >
+          <span>Update this goal</span>
+          <span className="text-xs font-normal opacity-80">
+            Measure every past day by the new settings.
+          </span>
+        </Button>
+        <Button
+          variant="outline"
+          className="h-auto w-full flex-col items-start gap-0.5 py-2 text-left"
+          disabled={busy}
+          onClick={() => replace.execute(pending)}
+        >
+          <span>Start a new goal</span>
+          <span className="text-xs font-normal opacity-80">
+            Past days stay as logged. The new settings start today.
+          </span>
+        </Button>
+        <Button
+          variant="ghost"
+          className="w-full"
+          disabled={busy}
+          onClick={() => setPending(null)}
+        >
+          Back
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -117,7 +194,10 @@ export function GoalEditForm({
                           v && dirField.handleChange(v as TargetDirection)
                         }
                       >
-                        <SelectTrigger aria-label="Direction" className="w-full">
+                        <SelectTrigger
+                          aria-label="Direction"
+                          className="w-full"
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -195,7 +275,8 @@ export function GoalEditForm({
                 {field.state.value} day{field.state.value !== 1 ? "s" : ""}
               </span>
             </div>
-            <Slider aria-label="Days per week"
+            <Slider
+              aria-label="Days per week"
               min={1}
               max={7}
               step={1}

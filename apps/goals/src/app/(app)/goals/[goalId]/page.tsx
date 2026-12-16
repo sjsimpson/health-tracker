@@ -28,6 +28,7 @@ import {
   getAllGoalEntries,
   getGoalById,
   getGoalChartData,
+  getGoalHistory,
   getWeekBounds,
 } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
@@ -97,8 +98,9 @@ export default async function GoalDetailPage({
   const monthGoal = toMonthGoal(goal, profile?.timezone);
   const weekStartsOn = weekStartOf(profile);
 
-  const [entries, chartData] = await Promise.all([
+  const [entries, history, chartData] = await Promise.all([
     getAllGoalEntries(goalId),
+    getGoalHistory(userId, goal, profile?.timezone),
     getGoalChartData(
       goalId,
       today,
@@ -108,7 +110,6 @@ export default async function GoalDetailPage({
     ),
   ]);
 
-  const byDate = Object.fromEntries(entries.map((e) => [e.date, e.completed]));
   const todayEntry = entries.find((e) => e.date === today);
   const weekStart = getWeekBounds(today, weekStartsOn).start;
   const weekHits = entries.filter(
@@ -188,8 +189,8 @@ export default async function GoalDetailPage({
 
       <Card className="gap-2 px-3 py-3">
         <GoalMonthCalendar
-          goal={monthGoal}
-          entries={byDate}
+          goal={history.monthGoal}
+          entries={history.byDate}
           today={today}
           color={color}
           weekStartsOn={weekStartsOn}

@@ -44,6 +44,40 @@ export function goalsInMonth<G extends MonthGoal>(goals: G[], month: string) {
   );
 }
 
+export function goalChains<G extends MonthGoal>(goals: G[]) {
+  const chains: G[][] = [];
+  const byStart = [...goals].sort((a, b) =>
+    a.createdOn.localeCompare(b.createdOn)
+  );
+  for (const goal of byStart) {
+    const chain = chains.find((members) => {
+      const last = members.at(-1)!;
+      return (
+        last.type.toLowerCase() === goal.type.toLowerCase() &&
+        last.archivedOn === goal.createdOn
+      );
+    });
+    if (chain) chain.push(goal);
+    else chains.push([goal]);
+  }
+  return chains.map((members) => {
+    const latest = members.at(-1)!;
+    return {
+      goal: {
+        id: latest.id,
+        type: latest.type,
+        createdOn: members[0].createdOn,
+        archivedOn: latest.archivedOn,
+      },
+      members,
+    };
+  });
+}
+
+export function memberOn<G extends MonthGoal>(members: G[], day: string) {
+  return members.findLast((m) => m.createdOn <= day) ?? members[0];
+}
+
 export function cellFor(
   goal: MonthGoal,
   day: string,
@@ -76,10 +110,14 @@ export function monthGrid(
     if (!byGoal.has(e.goalId)) byGoal.set(e.goalId, new Map());
     byGoal.get(e.goalId)!.set(e.date, e.completed);
   }
-  const rows = goalsInMonth(goals, month).map((goal) => ({
+  const chains = goalChains(goals).map((c) => ({
+    ...c.goal,
+    members: c.members,
+  }));
+  const rows = goalsInMonth(chains, month).map(({ members, ...goal }) => ({
     goal,
     cells: days.map((day) =>
-      cellFor(goal, day, today, byGoal.get(goal.id)?.get(day))
+      cellFor(goal, day, today, byGoal.get(memberOn(members, day).id)?.get(day))
     ),
   }));
   return { days, rows };

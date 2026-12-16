@@ -1,4 +1,4 @@
-import { isCompleted as checkCompleted } from "@/types";
+import { isCompleted as checkCompleted, entryCompleted } from "@/types";
 import {
   addDays,
   differenceInCalendarDays,
@@ -8,13 +8,13 @@ import {
   startOfWeek,
   subDays,
 } from "date-fns";
-import { and, desc, eq, gte, lte, or } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 
 import { db } from "@repo/db";
 import { goalEntries, goals, goalStreaks } from "@repo/db/schema";
 
 import { todayInTimeZone } from "@/lib/dates";
-import { archiveTime } from "@/lib/month";
+import { archiveTime, goalChains, memberOn, toMonthGoal } from "@/lib/month";
 import type { WeekStart } from "@/lib/week";
 
 export function getWeekBounds(dateStr: string, weekStartsOn: WeekStart) {
@@ -272,10 +272,11 @@ export async function calculateCurrentStreak(
   const completedDates = new Set(
     entries
       .filter((e) =>
-        targetValue !== null
-          ? e.value !== null &&
-            checkCompleted(Number(e.value), targetValue, targetDirection)
-          : true
+        entryCompleted(
+          e.value === null ? null : Number(e.value),
+          targetValue,
+          targetDirection
+        )
       )
       .map((e) => e.date)
   );
@@ -410,6 +411,35 @@ export async function getGoalsWithEntries(
     }),
   ]);
   return { goals: allGoals, entries };
+}
+
+export async function getGoalHistory(
+  userId: string,
+  goal: { id: string; type: string },
+  timeZone: string | null | undefined
+) {
+  const sameType = await db.query.goals.findMany({
+    where: and(
+      eq(goals.userId, userId),
+      eq(sql`lower(${goals.type})`, goal.type.toLowerCase())
+    ),
+  });
+  const chain = goalChains(sameType.map((g) => toMonthGoal(g, timeZone))).find(
+    (c) => c.members.some((m) => m.id === goal.id)
+  )!;
+  const entries = await db.query.goalEntries.findMany({
+    where: inArray(
+      goalEntries.goalId,
+      chain.members.map((m) => m.id)
+    ),
+  });
+  const byDate: Record<string, boolean> = {};
+  for (const e of entries) {
+    if (memberOn(chain.members, e.date).id === e.goalId) {
+      byDate[e.date] = e.completed;
+    }
+  }
+  return { monthGoal: chain.goal, byDate };
 }
 
 export async function getAllGoalEntries(goalId: string) {
