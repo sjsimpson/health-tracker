@@ -127,7 +127,11 @@ export default async function GoalDetailPage({
     <div className="space-y-4">
       <DayRollover timeZone={profile!.timezone} />
       <PageHeader
-        back={<BackLink href="/goals" label="Goals" />}
+        back={
+          <span className="xl:hidden">
+            <BackLink href="/goals" label="Goals" />
+          </span>
+        }
         eyebrow={`${targetLabel(goal)} · ${goal.visibility}${
           monthGoal.archivedOn
             ? ` · archived ${format(parseISO(monthGoal.archivedOn), "MMM d")}`
