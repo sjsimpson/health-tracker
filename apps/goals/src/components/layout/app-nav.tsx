@@ -12,7 +12,17 @@ import {
 
 import { cn } from "@repo/ui/lib/utils";
 
-const tabs = [
+import { initials } from "@/lib/initials";
+
+const groups = ["Track", "People"] as const;
+
+const tabs: {
+  title: string;
+  href: string;
+  icon: typeof CalendarBlank;
+  group: (typeof groups)[number];
+  also?: string[];
+}[] = [
   { title: "Today", href: "/dashboard", icon: CalendarBlank, group: "Track" },
   { title: "Goals", href: "/goals", icon: ListChecks, group: "Track" },
   { title: "Friends", href: "/friends", icon: UsersThree, group: "People" },
@@ -25,23 +35,12 @@ const tabs = [
   },
 ];
 
-const groups = ["Track", "People"];
-
 export function activeTabHref(pathname: string) {
   return tabs.find((tab) =>
     [tab.href, ...(tab.also ?? [])].some(
       (href) => pathname === href || pathname.startsWith(`${href}/`)
     )
   )?.href;
-}
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
 }
 
 export function AppNav({ userName }: { userName: string }) {
