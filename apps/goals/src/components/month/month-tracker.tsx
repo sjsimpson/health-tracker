@@ -82,9 +82,9 @@ export function MonthTracker({
 
       <div className="hidden overflow-x-auto md:block">
         <div
-          className="grid items-center gap-[3px]"
+          className="grid min-w-[560px] items-center gap-[3px]"
           style={{
-            gridTemplateColumns: `96px repeat(${grid.days.length}, 24px)`,
+            gridTemplateColumns: `96px repeat(${grid.days.length}, minmax(0, 24px))`,
           }}
         >
           <span />
@@ -121,7 +121,7 @@ export function MonthTracker({
                 color={goalColor(goal.type)}
                 state={cell.state}
                 today={cell.today}
-                className="size-6"
+                className="aspect-square size-auto w-full"
               />
             )),
           ])}
