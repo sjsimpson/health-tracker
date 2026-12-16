@@ -107,6 +107,7 @@ export default async function GoalsPage() {
             grid={grid}
             today={today}
             weekStartsOn={weekStartOf(profile)}
+            fit
           />
           <MonthLegend />
         </Card>

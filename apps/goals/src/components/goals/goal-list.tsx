@@ -42,7 +42,7 @@ export async function GoalList({ userId }: { userId: string }) {
   const archived = goals.filter((g) => !g.isActive);
 
   return (
-    <Card className="gap-0 px-3 py-1">
+    <Card data-goal-list className="gap-0 px-3 py-1">
       {[...active, ...archived].map((goal) => {
         const color = goalColor(goal.type);
         const monthGoal = toMonthGoal(goal, profile?.timezone);

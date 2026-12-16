@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { requireSession } from "@/lib/session";
 import { GoalList } from "@/components/goals/goal-list";
-import { GoalListPane } from "@/components/goals/goal-list-link";
+import { GoalListPane } from "@/components/goals/goal-list-pane";
 
 export default async function GoalsBrowseLayout({
   children,
@@ -14,7 +14,7 @@ export default async function GoalsBrowseLayout({
   return (
     <div
       data-wide
-      className="flex flex-col gap-4 xl:grid xl:grid-cols-[340px_minmax(0,1fr)] xl:items-start xl:gap-8"
+      className="flex flex-col gap-4 xl:items-start xl:gap-8 xl:has-[[data-goal-list]]:grid xl:has-[[data-goal-list]]:grid-cols-[340px_minmax(0,1fr)]"
     >
       <GoalListPane>
         <Suspense fallback={null}>
