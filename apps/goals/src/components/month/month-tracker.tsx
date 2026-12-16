@@ -18,10 +18,12 @@ export function MonthTracker({
   grid,
   today,
   weekStartsOn,
+  fit = false,
 }: {
   grid: Grid;
   today: string;
   weekStartsOn: WeekStart;
+  fit?: boolean;
 }) {
   return (
     <>
@@ -82,9 +84,9 @@ export function MonthTracker({
 
       <div className="hidden overflow-x-auto md:block">
         <div
-          className="grid items-center gap-[3px]"
+          className={cn("grid items-center gap-[3px]", fit && "min-w-[520px]")}
           style={{
-            gridTemplateColumns: `96px repeat(${grid.days.length}, 24px)`,
+            gridTemplateColumns: `96px repeat(${grid.days.length}, ${fit ? "minmax(0, 24px)" : "24px"})`,
           }}
         >
           <span />
@@ -121,7 +123,7 @@ export function MonthTracker({
                 color={goalColor(goal.type)}
                 state={cell.state}
                 today={cell.today}
-                className="size-6"
+                className="aspect-square size-auto w-full"
               />
             )),
           ])}
