@@ -5,12 +5,14 @@ function PageHeader({
   title,
   back,
   actions,
+  as: Title = "h1",
   className,
 }: {
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
   back?: React.ReactNode;
   actions?: React.ReactNode;
+  as?: "h1" | "h2";
   className?: string;
 }) {
   return (
@@ -24,7 +26,7 @@ function PageHeader({
           {eyebrow && (
             <p className="label-mono text-muted-foreground">{eyebrow}</p>
           )}
-          <h1 className="title-wide text-3xl break-words">{title}</h1>
+          <Title className="title-wide text-3xl break-words">{title}</Title>
         </div>
         {actions && (
           <div className="flex shrink-0 items-center gap-2">{actions}</div>

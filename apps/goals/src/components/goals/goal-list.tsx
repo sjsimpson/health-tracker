@@ -48,6 +48,7 @@ export async function GoalList({ userId }: { userId: string }) {
   return (
     <div className="space-y-4">
       <PageHeader
+        as="h2"
         className="hidden xl:flex"
         eyebrow={`${active.length} active · ${archived.length} archived`}
         title="Goals"
