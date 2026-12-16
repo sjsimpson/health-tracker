@@ -9,16 +9,8 @@ import {
 } from "@repo/ui/components/avatar";
 
 import { goalColor } from "@/lib/goal-colors";
+import { initials } from "@/lib/initials";
 import type { FriendDayProgress } from "@/queries/friends";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
 
 export function FriendProgressRow({ friend }: { friend: FriendDayProgress }) {
   const done = friend.goals.filter((g) => g.checkedToday).length;
