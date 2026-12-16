@@ -25,13 +25,11 @@ const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
 export function TargetChart({
   days,
   target,
-  direction,
   unit,
   color,
 }: {
   days: GoalChartData["days"];
   target: number;
-  direction: string | null;
   unit: string | null;
   color: string;
 }) {
@@ -51,7 +49,10 @@ export function TargetChart({
 
   return (
     <ResponsiveContainer width="100%" height={180}>
-      <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -12 }}>
+      <BarChart
+        data={data}
+        margin={{ top: 8, right: 16, bottom: 0, left: -12 }}
+      >
         <XAxis
           dataKey="date"
           tick={axisTick}
@@ -63,6 +64,7 @@ export function TargetChart({
         />
         <YAxis
           domain={[0, Math.ceil(max)]}
+          ticks={[0, target, Math.ceil(max)]}
           tick={axisTick}
           tickLine={false}
           axisLine={false}
@@ -83,13 +85,6 @@ export function TargetChart({
           y={target}
           stroke="var(--foreground)"
           strokeDasharray="4 3"
-          label={{
-            value: `${direction === "under" ? "≤" : "≥"} ${target.toLocaleString("en-US")}`,
-            position: "insideTopRight",
-            fontSize: 10,
-            fontFamily: "var(--font-mono)",
-            fill: "var(--muted-foreground)",
-          }}
         />
         <Bar dataKey="value" radius={[2, 2, 0, 0]}>
           {data.map((d) => (
@@ -114,7 +109,7 @@ export function WeeklyHitsChart({
     <ResponsiveContainer width="100%" height={150}>
       <BarChart
         data={weeks}
-        margin={{ top: 8, right: 4, bottom: 0, left: -28 }}
+        margin={{ top: 8, right: 16, bottom: 0, left: -28 }}
       >
         <XAxis
           dataKey="weekLabel"

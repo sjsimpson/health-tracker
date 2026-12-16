@@ -204,11 +204,12 @@ export default async function GoalDetailPage({
 
         <div className="space-y-4">
           {isNumeric && (
-            <SectionCard label="Last 12 weeks vs target">
+            <SectionCard
+              label={`Last 12 weeks vs ${goal.targetDirection === "under" ? "≤" : "≥"} ${target.toLocaleString("en-US")}${goal.unit ? ` ${goal.unit}` : ""}`}
+            >
               <TargetChart
                 days={chartData.days}
                 target={target}
-                direction={goal.targetDirection}
                 unit={goal.unit}
                 color={color}
               />
