@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
+import { cn } from "@repo/ui/lib/utils";
 
 import { goalColor } from "@/lib/goal-colors";
 import { hitRate, liveStreak, targetLabel } from "@/lib/goal-stats";
@@ -61,13 +62,15 @@ function Tile({
 
 function SectionCard({
   label,
+  className,
   children,
 }: {
   label: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Card className="gap-2 px-3 py-2.5">
+    <Card className={cn("gap-2 px-3 py-2.5", className)}>
       <p className="label-mono text-ink-3 text-[9.5px]">{label}</p>
       {children}
     </Card>
@@ -93,6 +96,7 @@ export default async function GoalDetailPage({
   }
 
   const isNumeric = goal.targetValue !== null;
+  const stretchWeekly = !isNumeric;
   const target = Number(goal.targetValue);
   const color = goalColor(goal.type);
   const monthGoal = toMonthGoal(goal, profile?.timezone);
@@ -191,7 +195,12 @@ export default async function GoalDetailPage({
         </SectionCard>
       )}
 
-      <div className="space-y-4 xl:grid xl:grid-cols-2 xl:items-start xl:gap-4 xl:space-y-0">
+      <div
+        className={cn(
+          "space-y-4 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0",
+          stretchWeekly ? "xl:items-stretch" : "xl:items-start"
+        )}
+      >
         <Card className="gap-2 px-3 py-3">
           <GoalMonthCalendar
             goal={history.monthGoal}
@@ -202,7 +211,9 @@ export default async function GoalDetailPage({
           />
         </Card>
 
-        <div className="space-y-4">
+        <div
+          className={cn("space-y-4", stretchWeekly && "xl:flex xl:flex-col")}
+        >
           {isNumeric && (
             <SectionCard
               label={`Last 12 weeks vs ${goal.targetDirection === "under" ? "≤" : "≥"} ${target.toLocaleString("en-US")}${goal.unit ? ` ${goal.unit}` : ""}`}
@@ -216,11 +227,19 @@ export default async function GoalDetailPage({
             </SectionCard>
           )}
 
-          <SectionCard label="Days hit per week">
+          <SectionCard
+            label="Days hit per week"
+            className={stretchWeekly ? "xl:flex-1" : undefined}
+          >
             <WeeklyHitsChart
               weeks={chartData.weeks}
               daysPerWeek={goal.daysPerWeek}
               color={color}
+              className={
+                stretchWeekly
+                  ? "xl:h-auto xl:min-h-[150px] xl:flex-1"
+                  : undefined
+              }
             />
           </SectionCard>
         </div>

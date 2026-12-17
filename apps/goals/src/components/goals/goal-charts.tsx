@@ -12,6 +12,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { cn } from "@repo/ui/lib/utils";
+
 import type { GoalChartData } from "@/queries/goals";
 
 const axisTick = {
@@ -102,53 +104,57 @@ export function WeeklyHitsChart({
   weeks,
   daysPerWeek,
   color,
+  className,
 }: {
   weeks: GoalChartData["weeks"];
   daysPerWeek: number;
   color: string;
+  className?: string;
 }) {
   return (
-    <ResponsiveContainer width="100%" height={150}>
-      <BarChart
-        data={weeks}
-        margin={{ top: 8, right: 16, bottom: 0, left: -28 }}
-      >
-        <XAxis
-          dataKey="weekLabel"
-          tick={axisTick}
-          tickLine={false}
-          axisLine={{ stroke: "var(--border)" }}
-          interval={1}
-        />
-        <YAxis
-          domain={[0, 7]}
-          ticks={[0, daysPerWeek, 7]}
-          tick={axisTick}
-          tickLine={false}
-          axisLine={false}
-        />
-        <Tooltip
-          cursor={{ fill: "var(--muted)" }}
-          labelFormatter={(l) => `Week of ${l}`}
-          formatter={(v) => [`${v} of ${daysPerWeek} days`, "Hit"]}
-        />
-        {daysPerWeek < 7 && (
-          <ReferenceLine
-            y={daysPerWeek}
-            stroke="var(--foreground)"
-            strokeDasharray="4 3"
+    <div className={cn("h-[150px]", className)}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={weeks}
+          margin={{ top: 8, right: 16, bottom: 0, left: -28 }}
+        >
+          <XAxis
+            dataKey="weekLabel"
+            tick={axisTick}
+            tickLine={false}
+            axisLine={{ stroke: "var(--border)" }}
+            interval={1}
           />
-        )}
-        <Bar dataKey="daysCompleted" radius={[2, 2, 0, 0]}>
-          {weeks.map((w) => (
-            <Cell
-              key={w.weekStart}
-              fill={color}
-              fillOpacity={w.metGoal ? 1 : 0.3}
+          <YAxis
+            domain={[0, 7]}
+            ticks={[0, daysPerWeek, 7]}
+            tick={axisTick}
+            tickLine={false}
+            axisLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: "var(--muted)" }}
+            labelFormatter={(l) => `Week of ${l}`}
+            formatter={(v) => [`${v} of ${daysPerWeek} days`, "Hit"]}
+          />
+          {daysPerWeek < 7 && (
+            <ReferenceLine
+              y={daysPerWeek}
+              stroke="var(--foreground)"
+              strokeDasharray="4 3"
             />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+          )}
+          <Bar dataKey="daysCompleted" radius={[2, 2, 0, 0]}>
+            {weeks.map((w) => (
+              <Cell
+                key={w.weekStart}
+                fill={color}
+                fillOpacity={w.metGoal ? 1 : 0.3}
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
