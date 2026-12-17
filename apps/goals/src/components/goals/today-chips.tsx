@@ -5,7 +5,9 @@ import { goalColor } from "@/lib/goal-colors";
 import { weekStartOf } from "@/lib/week";
 import { getUserGoalsWithTodayStatus } from "@/queries/goals";
 import { getProfile, getUserToday } from "@/queries/profile";
-import { chipClass, ToggleChip } from "@/components/goals/today-chip";
+import { chipClass } from "@/components/goals/chip-class";
+import { DayRollover } from "@/components/goals/day-rollover";
+import { ToggleChip } from "@/components/goals/today-chip";
 
 export async function TodayChips({ userId }: { userId: string }) {
   const [today, profile] = await Promise.all([
@@ -21,6 +23,7 @@ export async function TodayChips({ userId }: { userId: string }) {
       aria-label="Today's goals"
       className="hidden flex-wrap items-center gap-2 xl:flex"
     >
+      <DayRollover timeZone={profile?.timezone ?? "UTC"} />
       <span className="label-mono text-ink-3 mr-2">
         {formatDateLine(today, weekStartsOn)}
       </span>

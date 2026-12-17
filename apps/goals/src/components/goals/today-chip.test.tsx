@@ -13,6 +13,8 @@ import { ToggleChip } from "./today-chip";
 const checkIn = vi.fn<(input: unknown) => Promise<never>>(
   () => new Promise(() => {})
 );
+vi.mock("sonner", () => ({ toast: vi.fn() }));
+
 vi.mock("@/actions/goals", () => ({
   checkIn: (input: unknown) => checkIn(input),
 }));
