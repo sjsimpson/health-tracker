@@ -9,13 +9,14 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "db:push": "pnpm --filter @repo/db db:push",
+    "db:migrate": "pnpm --filter @repo/db db:migrate",
     "db:studio": "pnpm --filter @repo/db db:studio",
     "db:generate": "pnpm --filter @repo/db db:generate",
     "db:seed": "pnpm --filter goals db:seed",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "turbo test",
-    "test:db": "scripts/qa-stack test -- sh -c 'pnpm --filter @repo/db exec drizzle-kit push --force && pnpm --filter goals exec vitest run -c vitest.db.config.mts'"
+    "test:db": "scripts/qa-stack test -- sh -c 'pnpm --filter @repo/db exec drizzle-kit migrate && pnpm --filter goals exec vitest run -c vitest.db.config.mts'"
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",

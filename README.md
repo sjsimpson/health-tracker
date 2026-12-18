@@ -15,7 +15,7 @@ pnpm + Turborepo monorepo.
 ```bash
 pnpm install
 docker-compose up -d   # local Postgres
-pnpm db:push           # apply schema
+pnpm db:migrate        # apply schema migrations
 pnpm db:seed           # optional test users
 pnpm dev
 ```
@@ -24,11 +24,15 @@ Environment lives in one `.env.local` at the repo root (`FREMO_DATABASE_URL`, `F
 
 Health signs in against its own origin (`HEALTH_URL`, default `http://localhost:3001` in dev). For one login across subdomains in prod, set `FREMO_AUTH_COOKIE_DOMAIN` (e.g. `.fremo.app`) and `FREMO_AUTH_TRUSTED_ORIGINS` (comma-separated app URLs) on both projects.
 
-Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`, `pnpm db:generate`, `pnpm format`.
+Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`, `pnpm db:push`, `pnpm format`.
+
+### Changing the schema
+
+Edit `packages/db/src/schema`, then run `pnpm db:generate` and commit the new SQL file in `packages/db/drizzle` with the change. Read it before merging: it's exactly what runs on prod. Tests and the QA stack build their databases from these files, so a schema change without one shows up there first.
 
 ## Deploy
 
-Vercel: one project per app, root directory `apps/goals` or `apps/health`.
+Vercel: one project per app, root directory `apps/goals` or `apps/health`. The Goals build runs `pnpm db:migrate` against the prod database before `next build` (`apps/goals/vercel.json`), so a merged migration reaches prod with the deploy. If a migration fails, the build fails and the previous deploy keeps serving. Health doesn't migrate, so the two builds never race.
 
 ## QA stack
 
