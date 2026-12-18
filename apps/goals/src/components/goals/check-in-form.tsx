@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useAction, useOptimisticAction } from "next-safe-action/hooks";
 
+import { toast } from "sonner";
+
 import { Button } from "@repo/ui/components/button";
 import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
@@ -13,6 +15,7 @@ function useOptimisticCheckIn(isChecked: boolean) {
   return useOptimisticAction(checkIn, {
     currentState: { checked: isChecked },
     updateFn: (state) => ({ checked: !state.checked }),
+    onError: () => toast("Couldn't save your check-in. Try again in a moment."),
   });
 }
 
@@ -50,8 +53,12 @@ export function NumericCheckIn({
   currentValue?: number;
 }) {
   const [value, setValue] = useState("");
-  const log = useAction(checkIn);
-  const undo = useAction(undoCheckIn);
+  const log = useAction(checkIn, {
+    onError: () => toast("Couldn't log that. Try again in a moment."),
+  });
+  const undo = useAction(undoCheckIn, {
+    onError: () => toast("Couldn't undo that. Try again in a moment."),
+  });
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

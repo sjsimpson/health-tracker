@@ -2,6 +2,8 @@
 
 import { useAction } from "next-safe-action/hooks";
 
+import { toast } from "sonner";
+
 import { Button } from "@repo/ui/components/button";
 
 import { respondFriendRequest } from "@/actions/friends";
@@ -12,7 +14,12 @@ type PendingRequest = {
 };
 
 export function FriendRequestCard({ request }: { request: PendingRequest }) {
-  const respond = useAction(respondFriendRequest);
+  const respond = useAction(respondFriendRequest, {
+    onError: () =>
+      toast(
+        `Couldn't answer ${request.requester.name}'s request. Try again in a moment.`
+      ),
+  });
 
   return (
     <div className="border-border flex items-center justify-between gap-2 border-b py-2 last:border-b-0">

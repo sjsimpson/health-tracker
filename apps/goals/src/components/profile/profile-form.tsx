@@ -8,6 +8,7 @@ import {
   weightUnitOptions,
 } from "@/types";
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
@@ -39,7 +40,9 @@ export function ProfileForm({
   profile: ProfileData;
   userName: string;
 }) {
-  const { execute, isPending } = useAction(updateProfile);
+  const { execute, isPending } = useAction(updateProfile, {
+    onError: () => toast("Couldn't save your profile. Try again in a moment."),
+  });
 
   const form = useForm({
     defaultValues: {

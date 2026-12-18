@@ -14,6 +14,7 @@ import {
   type TargetDirection,
 } from "@/types";
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
 import { Card, CardContent } from "@repo/ui/components/card";
@@ -41,6 +42,7 @@ export function GoalForm() {
   const router = useRouter();
   const { execute, isPending } = useAction(createGoal, {
     onSuccess: () => router.push("/goals"),
+    onError: () => toast("Couldn't create the goal. Try again in a moment."),
   });
 
   const form = useForm({

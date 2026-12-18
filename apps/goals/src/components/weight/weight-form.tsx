@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
@@ -24,6 +25,7 @@ export function WeightForm({
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     },
+    onError: () => toast("Couldn't save your weight. Try again in a moment."),
   });
 
   const form = useForm({

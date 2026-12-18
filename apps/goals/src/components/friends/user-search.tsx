@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 
+import { toast } from "sonner";
+
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 
@@ -10,8 +12,24 @@ import { searchUsers, sendFriendRequest } from "@/actions/friends";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");
-  const search = useAction(searchUsers);
-  const sendRequest = useAction(sendFriendRequest);
+  const search = useAction(searchUsers, {
+    onError: () => toast("Couldn't search right now. Try again in a moment."),
+  });
+  const [requested, setRequested] = useState<string[]>([]);
+  const sendRequest = useAction(sendFriendRequest, {
+    onSuccess: ({ input }) =>
+      setRequested((ids) => [...ids, input.addresseeId]),
+    onError: ({ input }) => {
+      const name = search.result?.data?.users.find(
+        (u) => u.id === input.addresseeId
+      )?.name;
+      toast(
+        name
+          ? `Couldn't send ${name} a request. Try again in a moment.`
+          : "Couldn't send the request. Try again in a moment."
+      );
+    },
+  });
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -45,9 +63,9 @@ export function UserSearch() {
               <Button
                 size="sm"
                 onClick={() => sendRequest.execute({ addresseeId: u.id })}
-                disabled={sendRequest.isPending}
+                disabled={sendRequest.isPending || requested.includes(u.id)}
               >
-                Add
+                {requested.includes(u.id) ? "Requested" : "Add"}
               </Button>
             </div>
           ))}

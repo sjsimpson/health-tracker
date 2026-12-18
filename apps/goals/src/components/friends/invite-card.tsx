@@ -3,6 +3,8 @@
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
 
+import { toast } from "sonner";
+
 import { Button } from "@repo/ui/components/button";
 import { Card } from "@repo/ui/components/card";
 
@@ -16,6 +18,8 @@ export function InviteCard({
   const router = useRouter();
   const send = useAction(sendFriendRequest, {
     onSuccess: () => router.replace("/friends"),
+    onError: () =>
+      toast(`Couldn't send ${inviter.name} a request. Try again in a moment.`),
   });
 
   return (
