@@ -42,7 +42,12 @@ export function GoalForm() {
   const router = useRouter();
   const { execute, isPending } = useAction(createGoal, {
     onSuccess: () => router.push("/goals"),
-    onError: () => toast("Couldn't create the goal. Try again in a moment."),
+    onError: ({ error }) =>
+      toast(
+        error.validationErrors
+          ? "Something in this goal doesn't look right. Check it and try again."
+          : "Couldn't create the goal. Try again in a moment."
+      ),
   });
 
   const form = useForm({
