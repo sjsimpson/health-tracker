@@ -25,7 +25,12 @@ export function WeightForm({
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     },
-    onError: () => toast("Couldn't save your weight. Try again in a moment."),
+    onError: ({ error }) =>
+      toast(
+        error.validationErrors
+          ? "That weight doesn't look right. Check it and try again."
+          : "Couldn't save your weight. Try again in a moment."
+      ),
   });
 
   const form = useForm({

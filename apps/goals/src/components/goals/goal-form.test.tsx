@@ -6,7 +6,9 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createGoal } from "@/actions/goals";
 
 import { GoalForm } from "./goal-form";
 
@@ -38,6 +40,13 @@ vi.mock("@repo/ui/components/select", () => ({
   SelectTrigger: () => null,
   SelectValue: () => null,
 }));
+
+const toasts: string[] = [];
+vi.mock("sonner", () => ({ toast: (message: string) => toasts.push(message) }));
+
+beforeEach(() => {
+  toasts.length = 0;
+});
 
 afterEach(cleanup);
 
@@ -76,5 +85,40 @@ describe("GoalForm", () => {
       });
     });
     expect(createButton().disabled).toBe(true);
+  });
+
+  it.each([
+    [
+      { validationErrors: { type: { _errors: ["Too long"] } } },
+      "Something in this goal doesn't look right. Check it and try again.",
+    ],
+    [
+      { serverError: "boom" },
+      "Couldn't create the goal. Try again in a moment.",
+    ],
+  ])("explains a failed create (%o)", async (result, message) => {
+    vi.mocked(createGoal).mockResolvedValue(result as never);
+    render(<GoalForm />);
+    const goalSelect = screen
+      .getAllByRole("combobox")
+      .find((el) => el.textContent?.includes("Other..."))!;
+    await act(async () => {
+      fireEvent.change(goalSelect, {
+        target: {
+          value: [...(goalSelect as HTMLSelectElement).options].find(
+            (o) => o.text === "Other..."
+          )!.value,
+        },
+      });
+    });
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Custom goal name"), {
+        target: { value: "Stretching" },
+      });
+    });
+    await act(async () => {
+      fireEvent.click(createButton());
+    });
+    expect(toasts).toEqual([message]);
   });
 });

@@ -41,7 +41,12 @@ export function ProfileForm({
   userName: string;
 }) {
   const { execute, isPending } = useAction(updateProfile, {
-    onError: () => toast("Couldn't save your profile. Try again in a moment."),
+    onError: ({ error }) =>
+      toast(
+        error.validationErrors
+          ? "Something in your profile doesn't look right. Check it and try again."
+          : "Couldn't save your profile. Try again in a moment."
+      ),
   });
 
   const form = useForm({
