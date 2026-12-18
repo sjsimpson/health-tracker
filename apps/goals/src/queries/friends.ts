@@ -1,5 +1,5 @@
 import { addDays, format, parseISO, subDays } from "date-fns";
-import { and, eq, gte, inArray, like, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gte, ilike, inArray, lte, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@repo/db";
 import {
@@ -73,7 +73,7 @@ export async function searchUsers(query: string, currentUserId: string) {
       and(
         ne(user.id, currentUserId),
         or(
-          like(user.name, namePattern),
+          ilike(user.name, namePattern),
           eq(sql`lower(${user.email})`, term.toLowerCase())
         )
       )

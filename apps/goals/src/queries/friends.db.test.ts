@@ -135,6 +135,13 @@ describe("searchUsers", () => {
     expect(await searchUsers("test.local", "me")).toEqual([]);
   });
 
+  it("matches a name regardless of case", async () => {
+    for (const query of ["alex", "ALEX", "aLe"])
+      expect((await searchUsers(query, "me")).map((u) => u.id)).toEqual([
+        "alex",
+      ]);
+  });
+
   it("treats % and _ in a name search as plain characters", async () => {
     expect(await searchUsers("%", "me")).toEqual([]);
     await addUser("patx", "PatXJones");
