@@ -73,6 +73,7 @@ export function GoalEditForm({
       onClose();
       router.refresh();
     },
+    onError: () => toast("Couldn't save your changes. Try again in a moment."),
   });
 
   const replace = useAction(replaceGoal, {
@@ -90,6 +91,7 @@ export function GoalEditForm({
 
   const remove = useAction(deleteGoal, {
     onSuccess: () => router.push("/goals"),
+    onError: () => toast("Couldn't delete the goal. Try again in a moment."),
   });
 
   const form = useForm({

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useAction } from "next-safe-action/hooks";
 
+import { toast } from "sonner";
+
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 
@@ -10,8 +12,12 @@ import { searchUsers, sendFriendRequest } from "@/actions/friends";
 
 export function UserSearch() {
   const [query, setQuery] = useState("");
-  const search = useAction(searchUsers);
-  const sendRequest = useAction(sendFriendRequest);
+  const search = useAction(searchUsers, {
+    onError: () => toast("Couldn't search right now. Try again in a moment."),
+  });
+  const sendRequest = useAction(sendFriendRequest, {
+    onError: () => toast("Couldn't send the request. Try again in a moment."),
+  });
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();

@@ -5,6 +5,7 @@ import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
 
 import { DotsThree } from "@phosphor-icons/react";
+import { toast } from "sonner";
 
 import {
   AlertDialog,
@@ -29,8 +30,8 @@ import {
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
 
-import { removeFriend } from "@/actions/friends";
 import { initials } from "@/lib/initials";
+import { removeFriend } from "@/actions/friends";
 
 type Friend = {
   friendshipId: string;
@@ -39,7 +40,10 @@ type Friend = {
 
 export function FriendCard({ data }: { data: Friend }) {
   const { friend } = data;
-  const remove = useAction(removeFriend);
+  const remove = useAction(removeFriend, {
+    onError: () =>
+      toast(`Couldn't remove ${friend.name}. Try again in a moment.`),
+  });
   const [confirming, setConfirming] = useState(false);
 
   return (
