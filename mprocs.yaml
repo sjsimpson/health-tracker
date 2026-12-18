@@ -4,7 +4,7 @@ procs:
     autostart: false
 
   migrate:
-    cmd: [pnpm, db:push]
+    cmd: [pnpm, db:migrate]
     autostart: false
 
   studio:

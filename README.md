@@ -30,9 +30,13 @@ Other root scripts: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio
 
 Edit `packages/db/src/schema`, then run `pnpm db:generate` and commit the new SQL file in `packages/db/drizzle` with the change. Read it before merging: it's exactly what runs on prod. Tests and the QA stack build their databases from these files, so a schema change without one shows up there first.
 
+Migrations only add: new tables, new nullable or defaulted columns. Both apps read the same database, and the old Goals deploy and the live Health deploy keep running while a migration applies, so a drop or rename breaks them. Ship those in a later PR, once no deployed code reads the old name.
+
+A local database built with `db:push` has no migration history, so `db:migrate` fails on it. Reset it (`docker-compose down -v`) and migrate again.
+
 ## Deploy
 
-Vercel: one project per app, root directory `apps/goals` or `apps/health`. The Goals build runs `pnpm db:migrate` against the prod database before `next build` (`apps/goals/vercel.json`), so a merged migration reaches prod with the deploy. If a migration fails, the build fails and the previous deploy keeps serving. Health doesn't migrate, so the two builds never race.
+Vercel: one project per app, root directory `apps/goals` or `apps/health`. Production Goals builds run `pnpm db:migrate` against the prod database after `next build` and before the deploy goes live (`apps/goals/vercel.json`), so a merged migration reaches prod with the deploy. A failed compile leaves the schema alone; a failed migration fails the build and the previous deploy keeps serving. Only Goals migrates, so Health can go live a moment before the migration lands, one more reason migrations only add.
 
 ## QA stack
 
