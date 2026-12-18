@@ -14,11 +14,18 @@ const sent: unknown[] = [];
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("@/actions/friends", () => ({ sendFriendRequest: "send" }));
+const toasts: string[] = [];
+let failing = false;
+vi.mock("sonner", () => ({ toast: (message: string) => toasts.push(message) }));
 vi.mock("next-safe-action/hooks", () => ({
-  useAction: (_: unknown, opts: { onSuccess: () => void }) => ({
+  useAction: (
+    _: unknown,
+    opts: { onSuccess: () => void; onError: () => void }
+  ) => ({
     execute: (input: unknown) => {
       sent.push(input);
-      opts.onSuccess();
+      if (failing) opts.onError();
+      else opts.onSuccess();
     },
     isPending: false,
   }),
@@ -26,6 +33,8 @@ vi.mock("next-safe-action/hooks", () => ({
 
 beforeEach(() => {
   sent.length = 0;
+  toasts.length = 0;
+  failing = false;
   replace.mockReset();
 });
 
@@ -41,6 +50,20 @@ describe("InviteCard", () => {
     });
     expect(sent).toEqual([{ addresseeId: "alex" }]);
     expect(replace).toHaveBeenCalledWith("/friends");
+  });
+
+  it("says so and stays put when the request fails", async () => {
+    failing = true;
+    render(
+      <InviteCard inviter={{ id: "alex", name: "Alex", status: "none" }} />
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Add Alex" }));
+    });
+    expect(toasts).toEqual([
+      "Couldn't send Alex a request. Try again in a moment.",
+    ]);
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it.each([

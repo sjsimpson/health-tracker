@@ -15,8 +15,20 @@ export function UserSearch() {
   const search = useAction(searchUsers, {
     onError: () => toast("Couldn't search right now. Try again in a moment."),
   });
+  const [requested, setRequested] = useState<string[]>([]);
   const sendRequest = useAction(sendFriendRequest, {
-    onError: () => toast("Couldn't send the request. Try again in a moment."),
+    onSuccess: ({ input }) =>
+      setRequested((ids) => [...ids, input.addresseeId]),
+    onError: ({ input }) => {
+      const name = search.result?.data?.users.find(
+        (u) => u.id === input.addresseeId
+      )?.name;
+      toast(
+        name
+          ? `Couldn't send ${name} a request. Try again in a moment.`
+          : "Couldn't send the request. Try again in a moment."
+      );
+    },
   });
 
   function handleSearch(e: React.FormEvent) {
@@ -51,9 +63,9 @@ export function UserSearch() {
               <Button
                 size="sm"
                 onClick={() => sendRequest.execute({ addresseeId: u.id })}
-                disabled={sendRequest.isPending}
+                disabled={sendRequest.isPending || requested.includes(u.id)}
               >
-                Add
+                {requested.includes(u.id) ? "Requested" : "Add"}
               </Button>
             </div>
           ))}

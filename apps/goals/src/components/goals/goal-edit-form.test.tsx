@@ -124,6 +124,24 @@ describe("GoalEditForm", () => {
     expect(screen.getByDisplayValue("10000")).toBeTruthy();
   });
 
+  it("says so when a save fails", async () => {
+    failing = true;
+    render(<GoalEditForm goal={steps} onClose={() => {}} />);
+    await tap(/^save$/i);
+    expect(toasts).toEqual([
+      "Couldn't save your changes. Try again in a moment.",
+    ]);
+  });
+
+  it("says so when a delete fails", async () => {
+    failing = true;
+    render(<GoalEditForm goal={steps} onClose={() => {}} />);
+    await tap(/delete goal/i);
+    expect(toasts).toEqual([
+      "Couldn't delete the goal. Try again in a moment.",
+    ]);
+  });
+
   it("says so when the goal was already replaced elsewhere", async () => {
     failing = true;
     render(<GoalEditForm goal={steps} onClose={() => {}} />);
