@@ -17,12 +17,14 @@ function Button({
   loading = false,
   children,
   disabled,
+  focusableWhenDisabled = true,
   nativeButton,
   ...props
 }: ButtonProps) {
   return (
     <ShadCnButton
       disabled={disabled || loading}
+      focusableWhenDisabled={focusableWhenDisabled}
       nativeButton={nativeButton ?? !props.render}
       role={props.render && !nativeButton ? "link" : undefined}
       {...props}

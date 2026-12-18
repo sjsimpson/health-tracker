@@ -51,6 +51,22 @@ describe("WeightForm", () => {
     ]);
   });
 
+  it("keeps focus on the button while it saves", async () => {
+    vi.mocked(logWeight).mockReturnValue(new Promise(() => {}));
+    render(<WeightForm date="2026-12-18" />);
+    fireEvent.change(screen.getByLabelText("Weight (lbs)"), {
+      target: { value: "180" },
+    });
+    const button = screen.getByRole("button", { name: "Log weight" });
+    button.focus();
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    const saving = screen.getByRole("button", { name: "Saving..." });
+    expect(saving.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(saving);
+  });
+
   it("shows nothing when the save works", async () => {
     vi.mocked(logWeight).mockResolvedValue({ data: {} } as never);
     await logWeightOf("180");

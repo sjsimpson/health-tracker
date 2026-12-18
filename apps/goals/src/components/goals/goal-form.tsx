@@ -30,6 +30,7 @@ import {
 } from "@repo/ui/components/select";
 import { Slider } from "@repo/ui/components/slider";
 
+import { actionErrorMessage } from "@/lib/action-error";
 import { createGoal } from "@/actions/goals";
 
 const OTHER = "__other__";
@@ -44,9 +45,11 @@ export function GoalForm() {
     onSuccess: () => router.push("/goals"),
     onError: ({ error }) =>
       toast(
-        error.validationErrors
-          ? "Something in this goal doesn't look right. Check it and try again."
-          : "Couldn't create the goal. Try again in a moment."
+        actionErrorMessage(error, {
+          invalid:
+            "Something in this goal doesn't look right. Check it and try again.",
+          failed: "Couldn't create the goal. Try again in a moment.",
+        })
       ),
   });
 

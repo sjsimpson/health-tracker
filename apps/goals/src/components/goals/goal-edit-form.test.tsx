@@ -20,13 +20,22 @@ vi.mock("@/actions/goals", () => ({
   deleteGoal: "deleteGoal",
 }));
 const toasts: string[] = [];
-let failing = false;
+let failing: false | "server" | "invalid" = false;
 vi.mock("sonner", () => ({ toast: (message: string) => toasts.push(message) }));
 vi.mock("next-safe-action/hooks", () => ({
-  useAction: (action: string, opts: { onError?: () => void } = {}) => ({
+  useAction: (
+    action: string,
+    opts: { onError?: (args: { error: object }) => void } = {}
+  ) => ({
     execute: (input: unknown) => {
       calls.push({ action, input });
-      if (failing) opts.onError?.();
+      if (failing)
+        opts.onError?.({
+          error:
+            failing === "invalid"
+              ? { validationErrors: { targetValue: { _errors: ["bad"] } } }
+              : { serverError: "boom" },
+        });
     },
     isPending: false,
   }),
@@ -125,7 +134,7 @@ describe("GoalEditForm", () => {
   });
 
   it("says so when a save fails", async () => {
-    failing = true;
+    failing = "server";
     render(<GoalEditForm goal={steps} onClose={() => {}} />);
     await tap(/^save$/i);
     expect(toasts).toEqual([
@@ -133,8 +142,17 @@ describe("GoalEditForm", () => {
     ]);
   });
 
+  it("asks to check the goal when the server rejects a save", async () => {
+    failing = "invalid";
+    render(<GoalEditForm goal={steps} onClose={() => {}} />);
+    await tap(/^save$/i);
+    expect(toasts).toEqual([
+      "Something in this goal doesn't look right. Check it and try again.",
+    ]);
+  });
+
   it("says so when a delete fails", async () => {
-    failing = true;
+    failing = "server";
     render(<GoalEditForm goal={steps} onClose={() => {}} />);
     await tap(/delete goal/i);
     expect(toasts).toEqual([
@@ -143,7 +161,7 @@ describe("GoalEditForm", () => {
   });
 
   it("says so when the goal was already replaced elsewhere", async () => {
-    failing = true;
+    failing = "server";
     render(<GoalEditForm goal={steps} onClose={() => {}} />);
     await setTarget("10000");
     await tap(/start a new goal/i);

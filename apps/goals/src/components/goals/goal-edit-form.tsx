@@ -26,6 +26,7 @@ import {
 } from "@repo/ui/components/select";
 import { Slider } from "@repo/ui/components/slider";
 
+import { actionErrorMessage } from "@/lib/action-error";
 import { deleteGoal, replaceGoal, updateGoal } from "@/actions/goals";
 
 type GoalData = {
@@ -73,7 +74,14 @@ export function GoalEditForm({
       onClose();
       router.refresh();
     },
-    onError: () => toast("Couldn't save your changes. Try again in a moment."),
+    onError: ({ error }) =>
+      toast(
+        actionErrorMessage(error, {
+          invalid:
+            "Something in this goal doesn't look right. Check it and try again.",
+          failed: "Couldn't save your changes. Try again in a moment.",
+        })
+      ),
   });
 
   const replace = useAction(replaceGoal, {

@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@repo/ui/components/select";
 
+import { actionErrorMessage } from "@/lib/action-error";
 import { updateProfile } from "@/actions/profile";
 
 type ProfileData = {
@@ -43,9 +44,11 @@ export function ProfileForm({
   const { execute, isPending } = useAction(updateProfile, {
     onError: ({ error }) =>
       toast(
-        error.validationErrors
-          ? "Something in your profile doesn't look right. Check it and try again."
-          : "Couldn't save your profile. Try again in a moment."
+        actionErrorMessage(error, {
+          invalid:
+            "Something in your profile doesn't look right. Check it and try again.",
+          failed: "Couldn't save your profile. Try again in a moment.",
+        })
       ),
   });
 

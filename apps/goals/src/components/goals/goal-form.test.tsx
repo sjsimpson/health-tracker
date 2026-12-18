@@ -50,13 +50,12 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-const createButton = () =>
-  screen.getByRole("button", { name: "Create Goal" }) as HTMLButtonElement;
+const createButton = () => screen.getByRole("button", { name: "Create Goal" });
 
 describe("GoalForm", () => {
   it("enables Create Goal once a custom goal has a name", async () => {
     render(<GoalForm />);
-    expect(createButton().disabled).toBe(true);
+    expect(createButton().getAttribute("aria-disabled")).toBe("true");
 
     const goalSelect = screen
       .getAllByRole("combobox")
@@ -70,21 +69,21 @@ describe("GoalForm", () => {
         },
       });
     });
-    expect(createButton().disabled).toBe(true);
+    expect(createButton().getAttribute("aria-disabled")).toBe("true");
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText("Custom goal name"), {
         target: { value: "Stretching" },
       });
     });
-    expect(createButton().disabled).toBe(false);
+    expect(createButton().getAttribute("aria-disabled")).toBe("false");
 
     await act(async () => {
       fireEvent.change(screen.getByLabelText("Custom goal name"), {
         target: { value: "   " },
       });
     });
-    expect(createButton().disabled).toBe(true);
+    expect(createButton().getAttribute("aria-disabled")).toBe("true");
   });
 
   it.each([

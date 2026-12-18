@@ -10,6 +10,7 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 
+import { actionErrorMessage } from "@/lib/action-error";
 import { logWeight } from "@/actions/weight";
 
 export function WeightForm({
@@ -27,9 +28,10 @@ export function WeightForm({
     },
     onError: ({ error }) =>
       toast(
-        error.validationErrors
-          ? "That weight doesn't look right. Check it and try again."
-          : "Couldn't save your weight. Try again in a moment."
+        actionErrorMessage(error, {
+          invalid: "That weight doesn't look right. Check it and try again.",
+          failed: "Couldn't save your weight. Try again in a moment.",
+        })
       ),
   });
 

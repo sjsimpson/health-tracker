@@ -66,7 +66,7 @@ describe("UserSearch", () => {
   it("marks the person as requested once the request is sent", async () => {
     await searchThenAdd();
     const button = screen.getByRole("button", { name: "Requested" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(toasts).toEqual([]);
   });
 
